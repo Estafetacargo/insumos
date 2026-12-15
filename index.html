@@ -1,0 +1,675 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Solicitudes a bodega</title>
+<meta name="theme-color" content="#1A2BC8">
+<link rel="manifest" href="manifest.json">
+<link rel="apple-touch-icon" href="icon-192.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=Barlow:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;
+--bg:light-dark(#E4E7EA,#121518);--card:light-dark(#ffffff,#1C2126);--ink:light-dark(#15191C,#EEF0F2);--mute:light-dark(#56606A,#9AA3AB);
+--line:light-dark(#D4D9DD,#2E353B);--acc:#DD1B19;--azul:#1A2BC8;--azulOsc:#121F94;--accInk:#fff;
+--ok:#23803A;--info:#0E7C8A;--warn:#A35200;--amar:#F2A900;--bad:light-dark(#B3261E,#FF8A80);--gris:#5b6670;
+--sel:light-dark(#1A2BC8,#8FA0FF);--soft:light-dark(#F1F3F5,#232930);
+--t-xs:12px;--t-s:14px;--t-m:16px;--t-l:22px;--t-xl:28px}
+[hidden]{display:none!important}
+html{-webkit-tap-highlight-color:transparent}
+button,a,label,input,select,textarea{touch-action:manipulation}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Barlow,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:"Barlow Condensed",Barlow,sans-serif;font-weight:700;line-height:1.05;margin:0;text-wrap:balance}
+h2{font-size:var(--t-xl)}h3{font-size:var(--t-l)}
+button,input,select,textarea{font:inherit;color:inherit}
+button{cursor:pointer}
+:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+header{padding:14px max(4vw,14px) 12px;display:flex;flex-wrap:wrap;gap:10px 16px;align-items:center;justify-content:space-between;background:var(--azul);color:#fff;border-bottom:4px solid var(--acc)}
+.brand{display:flex;align-items:center;gap:12px}.brand img{width:62px;height:39px;border-radius:7px;box-shadow:0 0 0 2px #fff;flex:0 0 auto;object-fit:cover}
+header h1{font-size:var(--t-xl);color:#fff}header .sync{color:#D6DBFF}
+header .btn{background:transparent;color:#fff;border-color:rgba(255,255,255,.45)}
+header select{background:var(--azulOsc);color:#fff;border-color:rgba(255,255,255,.45);min-height:40px;width:auto;max-width:260px}
+.sync{font-size:13px;display:flex;align-items:center;gap:6px}
+.dot{width:9px;height:9px;border-radius:50%;background:var(--amar)}.dot.on{background:#3DDC6A}.dot.off{background:#c33}
+.demo{background:var(--amar);color:#3A2C00;font-weight:700;font-size:12px;border-radius:6px;padding:1px 8px;letter-spacing:.04em}
+.btn{min-height:44px;padding:0 16px;border-radius:10px;border:1px solid var(--line);background:var(--card);font-weight:600}
+.btn.pri{background:var(--acc);border-color:var(--acc);color:var(--accInk)}
+.btn.ok{background:var(--ok);border-color:var(--ok);color:#fff}
+.btn.sm{min-height:36px;padding:0 12px;font-size:14px}
+.btn.danger{color:var(--bad)}
+.btn:disabled{opacity:.45;cursor:not-allowed}
+@media(hover:hover){.btn:hover:not(:disabled){border-color:var(--mute)}.btn.pri:hover:not(:disabled),.btn.ok:hover:not(:disabled){filter:brightness(1.1)}.chip:hover{border-color:var(--mute)}.tabs button:hover{color:var(--ink)}}
+.tabs{display:flex;gap:4px;padding:10px max(4vw,14px) 0;overflow-x:auto;scrollbar-width:none}
+.tabs button{min-height:44px;padding:0 14px;border:0;border-bottom:3px solid transparent;background:none;font-weight:600;color:var(--mute);white-space:nowrap}
+.tabs button.on{color:var(--ink);border-color:var(--acc)}
+.cnt{display:inline-grid;place-items:center;min-width:22px;height:22px;padding:0 6px;margin-left:6px;border-radius:11px;background:var(--acc);color:#fff;font-size:12px;font-weight:700}
+main{padding:14px max(4vw,14px) 200px;max-width:1240px;margin:0 auto}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px}
+.card+.card{margin-top:14px}
+.grid{display:grid;grid-template-columns:minmax(0,260px) minmax(0,1fr);gap:18px;align-items:start}
+@media(max-width:820px){.grid{grid-template-columns:minmax(0,1fr)}}
+label{display:block;font-size:14px;font-weight:600;margin:12px 0 4px}
+input,select,textarea{width:100%;min-height:44px;font-size:16px;padding:8px 10px;border-radius:10px;border:1px solid var(--line);background:var(--bg)}
+input[type=checkbox]{width:22px;min-height:22px;height:22px;accent-color:var(--azul);vertical-align:middle}
+textarea{min-height:64px}
+.row2{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px}
+.chips{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+.chip{min-height:38px;padding:0 12px;border-radius:20px;border:1px solid var(--line);background:var(--card);font-size:14px;font-weight:600}
+.chip.on{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.head{display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between}
+.sub{color:var(--mute);font-size:14px}
+.note{font-size:13px;color:var(--mute);margin-top:10px}
+.empty{padding:28px 10px;text-align:center;color:var(--mute)}
+.gl{display:flex;flex-direction:column;gap:2px;margin-top:8px}
+.gl button{text-align:left;border:0;background:none;padding:8px 10px;border-radius:8px;font-size:14px;display:flex;justify-content:space-between;gap:8px;min-height:40px}
+.gl button.on{background:var(--soft);font-weight:700;box-shadow:inset 3px 0 var(--acc)}
+.gsel{display:none}@media(max-width:820px){.gl{display:none}.gsel{display:block;margin-top:8px}}
+.gl b{font-family:"Barlow Condensed";font-size:15px;color:var(--mute);margin-top:10px;padding:0 10px}
+.prods{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:10px;margin-top:12px}
+.prod{border:1px solid var(--line);border-radius:12px;padding:12px;display:flex;flex-direction:column;gap:6px;background:var(--card)}
+.prod .d{font-weight:600;line-height:1.25}
+.prod .m{font-size:12px;color:var(--mute)}
+.prod .f{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-top:auto}
+.av{font-size:12px;font-weight:700;padding:1px 8px;border-radius:10px;white-space:nowrap}
+.av.si{background:light-dark(#DDF3E2,#18361F);color:light-dark(#17602A,#7EE0A0)}
+.av.no{background:light-dark(#F6E1DF,#3B1A18);color:light-dark(#9A2A20,#FF9C92)}
+.epp{font-size:11px;font-weight:700;padding:1px 7px;border-radius:10px;background:light-dark(#FFF2A8,#4A3E00);color:light-dark(#6B5300,#FFE27A)}
+.qty{display:flex;align-items:center;gap:4px}.qty button{width:36px;height:36px;border-radius:9px;border:1px solid var(--line);background:var(--card);font-weight:700}
+.qty input{width:62px;min-height:36px;text-align:center;padding:4px}
+table{width:100%;border-collapse:collapse;font-size:14px}
+th,td{text-align:left;padding:8px 6px;border-bottom:1px solid var(--line);vertical-align:top}
+th{font-size:12px;color:var(--mute);font-weight:600}
+td.n,th.n{text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}
+.scroll{overflow-x:auto}
+.tag{display:inline-block;padding:1px 9px;border-radius:10px;font-size:12px;font-weight:700;color:#fff;white-space:nowrap}
+.sol{border:1px solid var(--line);border-radius:12px;padding:12px 14px;background:var(--card);display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 12px;width:100%;text-align:left}
+.sol+.sol{margin-top:8px}
+.sol .num{font:700 20px "Barlow Condensed";letter-spacing:.03em}
+.sol .meta{font-size:13px;color:var(--mute)}
+.list{display:flex;flex-direction:column;gap:8px;margin-top:10px}
+.bar-act{position:fixed;left:0;right:0;bottom:0;z-index:5;max-width:760px;margin:0 auto;background:var(--card);border-radius:20px 20px 0 0;padding:12px max(4vw,16px) calc(14px + env(safe-area-inset-bottom));box-shadow:0 -10px 30px rgba(21,25,28,.22);display:flex;align-items:center;justify-content:space-between;gap:12px}
+.bar-act b{font:700 20px "Barlow Condensed"}
+.ov{position:fixed;inset:0;z-index:10;background:rgba(0,0,0,.45);display:flex;align-items:flex-end;justify-content:center}
+.sheet{background:var(--card);width:min(720px,100%);max-height:92vh;overflow:auto;overscroll-behavior:contain;border-radius:18px 18px 0 0;padding:18px 18px calc(18px + env(safe-area-inset-bottom))}
+.sheet h3{font-size:var(--t-xl)}.sheet:focus{outline:none}
+@media(min-width:760px){.ov{align-items:center}.sheet{border-radius:18px}}
+.acts{display:flex;flex-wrap:wrap;justify-content:flex-end;gap:8px;margin-top:16px}
+.toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);width:max-content;max-width:calc(100% - 24px);background:var(--ink);color:var(--bg);padding:10px 16px;border-radius:10px;z-index:20;font-size:14px;font-weight:600}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px;margin:10px 0 16px}.kpi{border-radius:14px;padding:14px 16px;color:#fff}.kpi b{display:block;font:700 36px/1 'Barlow Condensed',sans-serif}.kpi span{font-size:14px;opacity:.9}
+.tl{list-style:none;padding:0;margin:8px 0 0;font-size:13px;color:var(--mute)}.tl li{padding:3px 0 3px 14px;position:relative}.tl li::before{content:"";position:absolute;left:0;top:10px;width:6px;height:6px;border-radius:50%;background:var(--line)}
+.box{margin-top:10px;padding:10px 14px;border-radius:12px;background:var(--soft);font-size:14px}
+.box.amar{background:light-dark(#FFF2A8,#3D3300);color:light-dark(#4A3A00,#FFE27A)}
+.filt{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0}.filt>*{flex:1 1 170px;width:auto}
+.firma{text-align:center;font-size:11px;letter-spacing:.08em;color:var(--mute);padding:22px 0 calc(18px + env(safe-area-inset-bottom))}
+.ln td{border-bottom:1px dashed var(--line)}
+.ub{font:600 12px ui-monospace,monospace;color:var(--mute)}
+@media(max-width:600px){header h1{font-size:23px}.brand img{width:52px;height:33px}table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:8px;border-bottom:1px solid var(--line)}.stack td{display:flow-root;border:0;padding:2px 0;padding-inline-start:8em;text-align:start}.stack td::before{content:attr(data-l);float:left;margin-inline-start:-8em;width:7.5em;color:var(--mute);font-size:12px}}
+</style>
+<script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').querySelector('thead tr')?.cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
+</head>
+<body>
+<header>
+  <div class="brand"><img src="data:image/webp;base64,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" alt="Estafeta" width="62" height="39"><div><h1>Solicitudes a bodega</h1><div class="sync"><span class="dot" id="dot"></span><span id="syncTxt">Conectando…</span> <span class="demo" id="demoTag" hidden>MODO DEMO</span></div></div></div>
+  <div class="chips"><select id="demoUser" hidden aria-label="Usuario de prueba"></select><span id="quien" class="sync"></span><button class="btn" id="salir" hidden>Salir</button></div>
+</header>
+<div id="login" class="ov" style="align-items:center;background:var(--bg)" hidden><form class="sheet" id="flog" style="border-radius:18px;margin:16px;width:min(480px,100%)">
+  <h3>Solicitudes a bodega</h3><p class="sub">Ingresa con el correo y la clave que te asignaron. Es la misma cuenta de la app de neumáticos si ya tienes una.</p>
+  <label for="le">Correo</label><input id="le" type="email" autocomplete="username" required>
+  <label for="lp">Clave</label><input id="lp" type="password" autocomplete="current-password" required>
+  <p id="lmsg" class="sub" role="status"></p>
+  <div class="acts"><button type="button" class="btn" id="ldemo">Probar en modo demo</button><button class="btn pri" type="submit">Entrar</button></div></form></div>
+<nav class="tabs" role="tablist" id="tabs"></nav>
+<main id="app" role="tabpanel"></main>
+<footer class="firma">By SR.</footer>
+<div id="bar"></div><div id="modal"></div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js" defer></script>
+<script type="module">
+/* ============================ configuración base ============================ */
+const DOM='@estafetaexpress.cl';
+const SUPER_ADMINS=['cbarodri2811@gmail.com','adquisiciones'+DOM];
+const AREAS0=[],PERSONAS0={};
+/* Datos ficticios para el modo demo (la configuración real se carga desde Administración, no va en el código) */
+const DD='@demo.cl',DEMO_AREAS=['Operaciones','Bodega','Finanzas','Flota','RRHH','Comercial','BI','Mecánico','Patio','TI'];
+const DEMO_CC={Operaciones:'1-1-001',Patio:'1-1-001',Flota:'1-1-011','Mecánico':'1-1-011',Comercial:'1-1-200',BI:'1-1-200'};
+const slug=n=>n.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase();
+const DEMO_CFG={areas:DEMO_AREAS.map(n=>({id:slug(n),nombre:n,cc:DEMO_CC[n]||'1-1-100',jefatura:(n==='TI'?'soporte.ti':'jefe.'+slug(n))+DD,jefNombre:n==='TI'?'Soporte TI (demo)':'Jefatura '+n+' (demo)',respaldos:n==='BI'?['jefe.comercial'+DD]:[],usuario:slug(n)+DD})),
+ personas:{['subgerencia'+DD]:{nombre:'Subgerencia (demo)',roles:['subgerencia'],activo:true},['prevencion1'+DD]:{nombre:'Prevención 1 (demo)',roles:['prevencion'],activo:true},['prevencion2'+DD]:{nombre:'Prevención 2 (demo)',roles:['prevencion'],activo:true},
+  ['soporte.ti'+DD]:{nombre:'Soporte TI (demo)',roles:['ti'],activo:true},['bodega.admin'+DD]:{nombre:'Bodega y administración (demo)',roles:['admin','bodega'],activo:true}},
+ avisos:{canal:'',prevencion:'',ti:'',jefaturas:''},bodega:'2',concepto:'07'};
+const CFG0={areas:AREAS0,personas:PERSONAS0,avisos:{canal:'',prevencion:'',ti:'',jefaturas:''},bodega:'2',concepto:'07'};
+const CATCFG0={sub:{'Papeleria Limpieza|Artículos de Escritorio':1,'Papeleria Limpieza|Artículos de Aseo':1,'Seguridad|Elementos de Protección Personal':1,'Insumos de Embalaje|Embalaje':1,'Imprenta formatos|Formatos de imprenta para control':1,'Consumo masivo|Cafetería':1,'Electricidad|Ampolletas y Faroles':1,'Electricidad|Suministros Eléctricos':1,'Ferreteria Herramientas|Ferretería':1,'Equipos Electronicos|Informatica':1},
+ epp:{'Seguridad|Elementos de Protección Personal':1},ti:{'Equipos Electronicos|Informatica':1},prod:{}};
+const REV={prevencion:{n:'Prevención',corto:'EPP',tag:'EPP en Prevención'},ti:{n:'TI',corto:'Informática',tag:'Esperando a TI'}};
+const revDe=l=>l?.rev||(l?.epp?'prevencion':null);
+const ROLN={admin:'Administrador',bodega:'Bodega',prevencion:'Prevención',ti:'TI / Informática',subgerencia:'Subgerencia',cargador:'Carga de stock'};
+const EST={por_autorizar:{n:'Por autorizar',c:'var(--amar)',t:'#3A2C00'},aprobada:{n:'Aprobada',c:'var(--info)'},preparando:{n:'En preparación',c:'var(--azul)'},lista:{n:'Lista para retiro',c:'#5B4BA8'},cerrada:{n:'Entregada',c:'var(--ok)'},rechazada:{n:'Rechazada',c:'#B3261E'},cancelada:{n:'Cancelada',c:'var(--gris)'}};
+const LEST={entregado:'Entregado',parcial:'Parcial',sin_stock:'Pendiente por stock',rech_prev:'Rechazado en revisión'};
+
+/* ============================ utilidades ============================ */
+const $=s=>document.querySelector(s);
+const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const pad=n=>String(n).padStart(2,'0');
+const hoyISO=()=>{const d=new Date();return d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate())};
+const fmtF=f=>f?String(f).slice(0,10).split('-').reverse().join('-'):'';
+const fmtTs=t=>{if(!t)return'';const d=new Date(t);return pad(d.getDate())+'-'+pad(d.getMonth()+1)+'-'+d.getFullYear()+' '+pad(d.getHours())+':'+pad(d.getMinutes())};
+const clp=n=>'$'+Math.round(n||0).toLocaleString('es-CL');
+const num=n=>(+n||0).toLocaleString('es-CL',{maximumFractionDigits:2});
+const low=s=>String(s||'').trim().toLowerCase();
+const norm=s=>String(s||'').normalize('NFD').replace(/[̀-ͯ]/g,'').toLowerCase();
+const sk=(g,s)=>String(g||'').replace(/\s+/g,' ').trim()+'|'+String(s||'').trim();
+function toast(t,ms=4000){document.querySelectorAll('.toast').forEach(x=>x.remove());const d=document.createElement('div');d.className='toast';d.setAttribute('role','status');d.textContent=t;
+  const bar=$('#bar .bar-act');d.style.bottom=`calc(${(bar?bar.offsetHeight:0)+20}px + env(safe-area-inset-bottom))`;document.body.appendChild(d);setTimeout(()=>d.remove(),ms)}
+function openModal(html){const m=$('#modal'),nueva=!m.innerHTML;if(nueva)S.prevFocus=document.activeElement;m.innerHTML=html;const sh=m.querySelector('.sheet');if(!sh)return;
+  sh.setAttribute('role','dialog');sh.setAttribute('aria-modal','true');sh.tabIndex=-1;const h=sh.querySelector('h3');if(h){h.id='mtitle';sh.setAttribute('aria-labelledby','mtitle')}if(nueva)sh.focus()}
+function closeModal(){$('#modal').innerHTML='';const p=S.prevFocus;S.prevFocus=null;if(p&&document.contains(p))p.focus()}
+function sync(state,txt){$('#dot').className='dot '+state;$('#syncTxt').textContent=txt}
+const errTxt=er=>er?.code==='permission-denied'?'Tu usuario no tiene permiso para esto. Pídele acceso al administrador.':(er?.message&&!er.code?er.message:'No se pudo guardar. Revisa la señal e inténtalo de nuevo.');
+
+/* ============================ estado ============================ */
+const S={tab:null,demo:false,email:null,cfg:null,cat:null,catcfg:null,sols:[],loaded:{cfg:false,cat:false,catcfg:false,sols:false},
+ carrito:[],solicitante:'',areaPed:'',fG:'',q:'',soloDisp:false,fEst:'abiertas',fArea:'',rMes:hoyISO().slice(0,7),aTab:'catalogo',bTab:'pendientes',prevFocus:null};
+try{S.carrito=JSON.parse(localStorage.getItem('insCarrito')||'[]')}catch(e){}
+const guardarCarrito=()=>{try{localStorage.setItem('insCarrito',JSON.stringify(S.carrito))}catch(e){}};
+
+/* ============================ almacenamiento ============================ */
+let store=null;
+async function firebaseStore(){
+  const [{initializeApp},A,F]=await Promise.all([import("https://www.gstatic.com/firebasejs/13.4.0/firebase-app.js"),import("https://www.gstatic.com/firebasejs/13.4.0/firebase-auth.js"),import("https://www.gstatic.com/firebasejs/13.4.0/firebase-firestore.js")]);
+  const app=initializeApp({apiKey:"AIzaSyDS0rNDmQRvO5Bx6etUQQeCpKIi-XFd5xA",authDomain:"control-neumaticos-estafeta.firebaseapp.com",projectId:"control-neumaticos-estafeta",storageBucket:"control-neumaticos-estafeta.firebasestorage.app",messagingSenderId:"332719882893",appId:"1:332719882893:web:e11893f326bca0908918c4"});
+  const auth=A.getAuth(app);
+  const db=F.initializeFirestore(app,{localCache:F.persistentLocalCache({tabManager:F.persistentMultipleTabManager()})});
+  const unsubs=[];
+  return {
+    onAuth:cb=>A.onAuthStateChanged(auth,u=>cb(u?low(u.email):null)),
+    login:(e,p)=>A.signInWithEmailAndPassword(auth,e,p),
+    logout:()=>{unsubs.splice(0).forEach(f=>f());return A.signOut(auth)},
+    reset:e=>A.sendPasswordResetEmail(auth,e),
+    listen(on){
+      const err=k=>e=>on.error(k,e);
+      unsubs.push(F.onSnapshot(F.doc(db,'ins_cfg','general'),s=>on.cfg(s.exists()?s.data():null,s.metadata),err('cfg')));
+      unsubs.push(F.onSnapshot(F.doc(db,'ins_cfg','catalogo'),s=>on.cat(s.exists()?s.data():null),err('cat')));
+      unsubs.push(F.onSnapshot(F.doc(db,'ins_cfg','catcfg'),s=>on.catcfg(s.exists()?s.data():null),err('catcfg')));
+      unsubs.push(F.onSnapshot(F.query(F.collection(db,'ins_sol'),F.orderBy('n','desc'),F.limit(400)),s=>on.sols(s.docs.map(d=>({id:d.id,...d.data()})),s.metadata),err('sols')));
+    },
+    setCfg:(k,data)=>F.setDoc(F.doc(db,'ins_cfg',k),data),
+    async crear(sol){
+      return F.runTransaction(db,async tx=>{const cref=F.doc(db,'ins_cfg','contador');const c=await tx.get(cref);const n=(c.exists()?c.data().n:0)+1;
+        const ref=F.doc(F.collection(db,'ins_sol'));tx.set(cref,{n});const s={...sol,n,num:'SOL-'+String(n).padStart(4,'0')};tx.set(ref,s);return s})},
+    async mut(id,fn){
+      return F.runTransaction(db,async tx=>{const ref=F.doc(db,'ins_sol',id);const d=await tx.get(ref);if(!d.exists())throw new Error('La solicitud ya no existe.');
+        const cur={id,...d.data()};const patch=fn(structuredClone(cur));if(!patch)return cur;tx.update(ref,patch);return {...cur,...patch}})},
+    async mutMany(ids,fn){for(const id of ids)await this.mut(id,fn)}
+  };
+}
+function demoStore(){
+  const KEY='insDemo_v2';let D;
+  try{D=JSON.parse(localStorage.getItem(KEY)||'null')}catch(e){}
+  if(!D){const it=(window.DEMO_CAT?.items||[]).map(r=>({c:r[0],d:r[1],g:r[2],s:r[3],u:r[4],q:r[5],p:r[6]}));
+    D={cfg:structuredClone(DEMO_CFG),cat:{fecha:window.DEMO_CAT?.fecha||'',items:it},catcfg:structuredClone(CATCFG0),sols:[],n:0,email:null}}
+  const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(D))}catch(e){toast('El navegador no dejó guardar los datos de prueba')}};
+  let on=null,authCb=null;const emit=()=>{if(!on)return;on.cfg(structuredClone(D.cfg),{});on.cat(D.cat);on.catcfg(structuredClone(D.catcfg));on.sols(structuredClone(D.sols).sort((a,b)=>b.n-a.n),{})};
+  return {demo:true,
+    onAuth:cb=>{authCb=cb;cb(D.email||'operaciones'+DD)},
+    login:async e=>{D.email=e;save();authCb&&authCb(e)},
+    logout:async()=>{},
+    reset:async()=>{},
+    switchUser(e){D.email=e;save();authCb&&authCb(e)},
+    resetDemo(){localStorage.removeItem(KEY);location.reload()},
+    listen(o){on=o;setTimeout(emit,0)},
+    async setCfg(k,data){D[k==='general'?'cfg':k]=structuredClone(data);save();emit()},
+    async crear(sol){D.n++;const s={...structuredClone(sol),id:'d'+D.n+'_'+Date.now().toString(36),n:D.n,num:'SOL-'+String(D.n).padStart(4,'0')};D.sols.push(s);save();emit();return s},
+    async mut(id,fn){const i=D.sols.findIndex(s=>s.id===id);if(i<0)throw new Error('La solicitud ya no existe.');const p=fn(structuredClone(D.sols[i]));if(p){Object.assign(D.sols[i],structuredClone(p));save();emit()}return D.sols[i]},
+    async mutMany(ids,fn){for(const id of ids)await this.mut(id,fn)}
+  };
+}
+
+/* ============================ identidad y permisos ============================ */
+function yo(){
+  const e=S.email,cfg=S.cfg||CFG0,p=(cfg.personas||{})[e]||null;
+  const roles=new Set(p?.roles||[]);if(!S.demo&&SUPER_ADMINS.includes(e))roles.add('admin');
+  const areas=cfg.areas||[];
+  const pide=areas.filter(a=>low(a.usuario)===e||low(a.jefatura)===e);
+  const jefe=areas.filter(a=>low(a.jefatura)===e);
+  const aprueba=roles.has('subgerencia')?areas:areas.filter(a=>low(a.jefatura)===e||(a.respaldos||[]).map(low).includes(e));
+  const nombre=p?.nombre||jefe[0]?.jefNombre||areas.find(a=>low(a.usuario)===e)?.nombre||e;
+  const inactivo=p&&p.activo===false&&!SUPER_ADMINS.includes(e);
+  return {e,nombre,roles,pide,jefe,aprueba,inactivo,admin:roles.has('admin'),bodega:roles.has('bodega')||roles.has('admin'),prev:roles.has('prevencion'),ti:roles.has('ti'),
+    esUsuarioArea:areas.some(a=>low(a.usuario)===e),ve:(roles.size||pide.length||aprueba.length)>0&&!inactivo};
+}
+const areaDe=id=>(S.cfg?.areas||[]).find(a=>a.id===id);
+const nomDe=e=>{if(!e)return'';const cfg=S.cfg||CFG0;const p=cfg.personas?.[e];if(p?.nombre)return p.nombre;const a=(cfg.areas||[]).find(a=>low(a.jefatura)===e);if(a)return a.jefNombre||e;const u=(cfg.areas||[]).find(a=>low(a.usuario)===e);return u?'Usuario '+u.nombre:e};
+const puedeAprobar=(Y,s)=>Y.aprueba.some(a=>a.id===s.area);
+
+/* ============================ catálogo y stock ============================ */
+function catalogo(){
+  const it=S.cat?.items||[],cc=S.catcfg||CATCFG0;
+  return it.map(p=>{const k=sk(p.g,p.s);const ov=cc.prod?.[p.c];const hab=ov===undefined?!!cc.sub?.[k]:!!ov;
+    const eov=cc.eppProd?.[p.c];const eppP=eov===undefined?!!cc.epp?.[k]:!!eov;const tov=cc.tiProd?.[p.c];const tiP=tov===undefined?!!cc.ti?.[k]:!!tov;
+    const rev=eppP?'prevencion':tiP?'ti':null;return {...p,g:String(p.g).replace(/\s+/g,' ').trim(),k,hab,epp:!!rev,rev,eppP,tiP}});
+}
+function comprometido(){const m={};for(const s of S.sols){if(!['aprobada','preparando','lista'].includes(s.estado))continue;
+  for(const l of s.lineas||[]){if(!l.c||l.done||l.prev==='rech')continue;m[l.c]=(m[l.c]||0)+(+l.cant||0)}}return m}
+function dispMap(){const com=comprometido(),m={};for(const p of S.cat?.items||[])m[p.c]=(+p.q||0)-(com[p.c]||0);return m}
+
+/* ============================ estados de solicitud ============================ */
+const lineaEntregable=(s,l)=>['aprobada','preparando','lista'].includes(s.estado)&&!l.done&&(!l.epp||l.prev==='ok');
+const lineaEnPrev=(s,l,rv)=>['aprobada','preparando','lista'].includes(s.estado)&&!l.done&&l.epp&&l.prev==='pend'&&(!rv||revDe(l)===rv);
+const revAuto=(l,roles,por)=>l.epp&&roles.has(revDe(l))?{...l,prev:'ok',prevPor:por,prevTs:Date.now(),prevObs:'Aprobado al autorizar'}:l.epp?{...l,prev:'pend'}:l;
+const hist=(s,txt)=>[...(s.hist||[]),{ts:Date.now(),por:S.email,txt}];
+function cerrarSiCorresponde(s){if(!['aprobada','preparando','lista'].includes(s.estado))return s.estado;return (s.lineas||[]).every(l=>l.done)?'cerrada':s.estado}
+function tagEst(s){const e=EST[s.estado]||{n:s.estado,c:'var(--gris)'};const enPrev=[...new Set((s.lineas||[]).filter(l=>lineaEnPrev(s,l)).map(revDe))];
+  return `<span class="tag" style="background:${e.c};color:${e.t||'#fff'}">${esc(e.n)}</span>${enPrev.map(r=>' <span class="epp">'+REV[r].tag+'</span>').join('')}`}
+
+/* ============================ avisos (Teams) ============================ */
+function tarjeta(titulo,texto,para){
+  return {type:'message',para:para||[],titulo,texto,attachments:[{contentType:'application/vnd.microsoft.card.adaptive',contentUrl:null,content:{$schema:'http://adaptivecards.io/schemas/adaptive-card.json',type:'AdaptiveCard',version:'1.4',
+    body:[{type:'TextBlock',text:titulo,weight:'Bolder',size:'Medium',wrap:true},{type:'TextBlock',text:texto,wrap:true},...(para?.length?[{type:'TextBlock',text:'Para: '+para.map(nomDe).join(', '),isSubtle:true,wrap:true}]:[])],
+    actions:[{type:'Action.OpenUrl',title:'Abrir solicitudes',url:location.href.split('?')[0].split('#')[0]}]}}]};
+}
+function aviso(canal,titulo,texto,para){
+  const av=S.cfg?.avisos||{};let url=canal==='jefatura'?(para?.areaUrl||av.jefaturas):canal==='prevencion'?av.prevencion:canal==='ti'?av.ti:av.canal;const dest=para?.list||para||[];
+  if(S.demo){toast('Aviso a Teams ('+(canal==='canal'?'canal Solicitudes Bodega':canal==='prevencion'?'Prevención':canal==='ti'?'TI':'jefatura')+'): '+titulo,3500);return}
+  if(!url)return;
+  try{fetch(url,{method:'POST',mode:'no-cors',headers:{'Content-Type':'text/plain'},body:JSON.stringify(tarjeta(titulo,texto,Array.isArray(dest)?dest:[]))}).catch(()=>{})}catch(e){}
+}
+const resumen=s=>(s.lineas||[]).slice(0,6).map(l=>`${num(l.cant)} ${l.u||''} ${l.d}`).join(' · ')+((s.lineas||[]).length>6?` y ${(s.lineas.length-6)} más`:'');
+
+/* ============================ render principal ============================ */
+function tabsDe(Y){const t=[];
+  const pendAut=S.sols.filter(s=>s.estado==='por_autorizar'&&puedeAprobar(Y,s)).length;
+  const pendPrev=S.sols.filter(s=>(s.lineas||[]).some(l=>lineaEnPrev(s,l,'prevencion'))).length;
+  const pendTI=S.sols.filter(s=>(s.lineas||[]).some(l=>lineaEnPrev(s,l,'ti'))).length;
+  const pendBod=S.sols.filter(s=>['aprobada','preparando','lista'].includes(s.estado)&&(s.lineas||[]).some(l=>lineaEntregable(s,l))).length;
+  if(Y.pide.length){const ids=new Set(Y.pide.map(a=>a.id));t.push(['pedir','Pedir',0],['mias','Mis solicitudes',S.sols.filter(s=>ids.has(s.area)&&s.estado==='lista').length])}
+  if(Y.aprueba.length)t.push(['autorizar','Por autorizar',pendAut]);
+  if(Y.prev)t.push(['prev','Prevención',pendPrev]);
+  if(Y.ti)t.push(['ti','TI',pendTI]);
+  if(Y.bodega)t.push(['bodega','Bodega',pendBod]);
+  if(Y.bodega||Y.aprueba.length)t.push(['reportes','Consumo',0]);
+  if(Y.admin)t.push(['admin','Administración',0]);
+  return t}
+function render(){
+  if(!S.email){$('#tabs').innerHTML='';$('#app').innerHTML='';$('#bar').innerHTML='';return}
+  if(!S.loaded.cfg||!S.loaded.sols){$('#app').innerHTML='<p class="empty">Cargando…</p>';return}
+  const Y=yo();$('#quien').textContent=S.demo?'':Y.nombre;
+  if(!Y.ve){$('#tabs').innerHTML='';$('#bar').innerHTML='';$('#app').innerHTML=`<section class="card"><h2>Sin acceso</h2><p>${esc(S.email)} ${Y.inactivo?'está desactivado':'todavía no está registrado'} en la app de solicitudes. Pídele a Camila (adquisiciones${DOM}) que lo agregue y vuelve a entrar.</p></section>`;return}
+  const tabs=tabsDe(Y);if(!tabs.some(t=>t[0]===S.tab)){const urg=tabs.find(t=>['autorizar','prev','ti','bodega'].includes(t[0])&&t[2]>0);S.tab=(urg||tabs[0])[0]}
+  $('#tabs').innerHTML=tabs.map(([k,n,c])=>`<button role="tab" data-tab="${k}" aria-selected="${S.tab===k}" class="${S.tab===k?'on':''}">${esc(n)}${c?`<span class="cnt" aria-label="${c} pendientes">${c}</span>`:''}</button>`).join('');
+  const f={pedir:vPedir,mias:vMias,autorizar:vAutorizar,prev:Y=>vPrev(Y,'prevencion'),ti:Y=>vPrev(Y,'ti'),bodega:vBodega,reportes:vReportes,admin:vAdmin}[S.tab];
+  const foco=document.activeElement?.id;const pos=document.activeElement?.selectionStart;
+  $('#app').innerHTML=f(Y);renderBar(Y);
+  if(foco){const el=document.getElementById(foco);if(el&&el!==document.activeElement){el.focus();try{if(pos!=null)el.setSelectionRange(pos,pos)}catch(e){}}}
+}
+function renderBar(Y){const b=$('#bar');if(S.tab!=='pedir'||!S.carrito.length){b.innerHTML='';return}
+  const n=S.carrito.reduce((a,l)=>a+(+l.cant||0),0);
+  b.innerHTML=`<div class="bar-act"><div><b>${S.carrito.length} producto${S.carrito.length>1?'s':''}</b><div class="sub">${num(n)} unidades en total</div></div><button class="btn pri" data-vercarro>Revisar y enviar</button></div>`}
+
+/* ---------- Pedir ---------- */
+function vPedir(Y){
+  if(!S.areaPed||!Y.pide.some(a=>a.id===S.areaPed))S.areaPed=Y.pide[0].id;
+  const cat=catalogo().filter(p=>p.hab),disp=dispMap();
+  const grupos={};for(const p of cat){(grupos[p.g]??={})[p.s]=(grupos[p.g][p.s]||0)+1}
+  const q=norm(S.q);let lista=cat.filter(p=>(!S.fG||p.k===S.fG)&&(!q||norm(p.d+' '+p.c).includes(q))&&(!S.soloDisp||disp[p.c]>0));
+  lista.sort((a,b)=>(disp[b.c]>0)-(disp[a.c]>0)||a.d.localeCompare(b.d));const total=lista.length;lista=lista.slice(0,120);
+  const enC=c=>S.carrito.find(l=>l.c===c);
+  return `<div class="grid"><aside class="card"><h3>Categorías</h3>
+   ${Y.pide.length>1?`<label for="areaPed">Pedir para el área</label><select id="areaPed">${Y.pide.map(a=>`<option value="${a.id}" ${a.id===S.areaPed?'selected':''}>${esc(a.nombre)}</option>`).join('')}</select>`:`<p class="sub" style="margin:6px 0 0">Área: <b>${esc(Y.pide[0].nombre)}</b></p>`}
+   <select class="gsel" id="gsel" aria-label="Categoría"><option value="">Todas las categorías (${cat.length})</option>${Object.keys(grupos).sort().map(g=>`<optgroup label="${esc(g)}">`+Object.keys(grupos[g]).sort().map(s=>`<option value="${esc(sk(g,s))}" ${S.fG===sk(g,s)?'selected':''}>${esc(s)} (${grupos[g][s]})</option>`).join('')+'</optgroup>').join('')}</select>
+   <div class="gl"><button data-g="" class="${!S.fG?'on':''}"><span>Todo</span><span>${cat.length}</span></button>
+   ${Object.keys(grupos).sort().map(g=>`<b>${esc(g)}</b>`+Object.keys(grupos[g]).sort().map(s=>`<button data-g="${esc(sk(g,s))}" class="${S.fG===sk(g,s)?'on':''}"><span>${esc(s)}</span><span>${grupos[g][s]}</span></button>`).join('')).join('')}</div></aside>
+  <section><div class="card"><div class="head"><h2>¿Qué necesitas?</h2><button class="btn sm" data-otro>+ Producto que no está en la lista</button></div>
+   <div class="filt"><input type="search" id="q" placeholder="Buscar producto o código" value="${esc(S.q)}" aria-label="Buscar producto"><label class="chip" style="display:flex;align-items:center;gap:6px;margin:0;flex:0 0 auto"><input type="checkbox" id="soloDisp" ${S.soloDisp?'checked':''}> Solo disponibles</label></div>
+   <p class="sub" style="margin:0">${total} producto${total!==1?'s':''}${total>120?' · se muestran los primeros 120, usa el buscador':''}. Stock actualizado al ${esc(fmtTs(S.cat?.fecha)||'—')}.</p>
+   <div class="prods">${lista.map(p=>{const d=disp[p.c]>0,c=enC(p.c);return `<div class="prod"><div class="d">${esc(p.d)}</div><div class="m">${esc(p.c)} · ${esc(p.s)}</div>
+     <div class="chips"><span class="av ${d?'si':'no'}">${d?'Disponible':'No disponible'}</span>${p.rev?`<span class="epp">${REV[p.rev].corto} · pasa por ${REV[p.rev].n}</span>`:''}</div>
+     <div class="f">${c?`<div class="qty"><button data-mas="${esc(p.c)}" data-d="-1" aria-label="Quitar uno">−</button><input inputmode="decimal" data-cant="${esc(p.c)}" value="${esc(c.cant)}" aria-label="Cantidad ${esc(p.d)}"><button data-mas="${esc(p.c)}" data-d="1" aria-label="Agregar uno">+</button></div><span class="sub">${esc(p.u)}</span>`
+      :`<span class="sub">${esc(p.u)}</span><button class="btn sm ${d?'pri':''}" data-add="${esc(p.c)}">Agregar</button>`}</div></div>`}).join('')||'<p class="empty">No hay productos con ese filtro.</p>'}</div></div></section></div>`}
+function agregar(c,cant=1){const p=catalogo().find(x=>x.c===c);if(!p)return;const l=S.carrito.find(x=>x.c===c);
+  if(l)l.cant=Math.max(0,(+l.cant||0)+cant);else S.carrito.push({c:p.c,d:p.d,g:p.g,s:p.s,u:p.u,cant:Math.max(1,cant),obs:'',epp:p.epp,rev:p.rev,otro:false});
+  S.carrito=S.carrito.filter(l=>l.cant>0);guardarCarrito();render()}
+function verCarro(){const Y=yo(),a=areaDe(S.areaPed)||Y.pide[0],disp=dispMap();
+  let noms=[];try{noms=JSON.parse(localStorage.getItem('insNombres')||'[]')}catch(e){}
+  const auto=Y.jefe.some(x=>x.id===a.id);
+  openModal(`<div class="ov" data-close><form class="sheet" id="fcarro"><h3>Revisar solicitud</h3><p class="sub">Área ${esc(a.nombre)} · centro de costo ${esc(a.cc)}. ${auto?'Como eres la jefatura del área, queda autorizada al enviarla.':`La autoriza ${esc(a.jefNombre||'la jefatura')}.`}</p>
+   ${Y.esUsuarioArea||!auto?`<label for="solic">Nombre de quien pide</label><input id="solic" required list="nomsL" value="${esc(S.solicitante)}" autocomplete="name"><datalist id="nomsL">${noms.map(n=>`<option value="${esc(n)}">`).join('')}</datalist>`:''}
+   <div class="scroll"><table class="stack"><thead><tr><th>Producto</th><th class="n">Cantidad</th><th>Observación</th><th></th></tr></thead><tbody>
+   ${S.carrito.map((l,i)=>`<tr><td><b>${esc(l.d)}</b><div class="sub">${l.otro?'Fuera de catálogo':esc(l.c)}${l.epp?` · <span class="epp">${REV[revDe(l)].corto}</span>`:''}${!l.otro&&!(disp[l.c]>0)?' · <span class="av no">No disponible</span>':''}</div></td>
+     <td class="n"><input style="width:84px;text-align:right" inputmode="decimal" data-ccant="${i}" value="${esc(l.cant)}" aria-label="Cantidad"> ${esc(l.u||'')}</td>
+     <td><input data-cobs="${i}" value="${esc(l.obs)}" placeholder="Color, talla, etc." aria-label="Observación" maxlength="200"></td><td><button type="button" class="btn sm danger" data-cdel="${i}">Quitar</button></td></tr>`).join('')}</tbody></table></div>
+   ${S.carrito.some(l=>!l.otro&&!(disp[l.c]>0))?'<div class="box amar">Hay productos sin stock en bodega. Puedes pedirlos igual, pero si no llegan, bodega cerrará esa línea y tendrás que volver a pedirlos.</div>':''}
+   ${S.carrito.some(l=>l.epp)?`<div class="box">${[...new Set(S.carrito.filter(l=>l.epp).map(revDe))].sort().map((r,i)=>(i?'l':'L')+(r==='ti'?'os productos de informática pasan por TI':'os EPP pasan por Prevención')).join(' y ')} después de tu jefatura. El resto de la solicitud no los espera.</div>`:''}
+   <label for="sobs">Comentario general (opcional)</label><textarea id="sobs" maxlength="400"></textarea>
+   <div class="acts"><button type="button" class="btn" data-x>Seguir agregando</button><button class="btn pri" type="submit">Enviar solicitud</button></div></form></div>`)}
+function otroForm(){openModal(`<div class="ov" data-close><form class="sheet" id="fotro"><h3>Producto fuera de la lista</h3><p class="sub">Bodega lo revisa. Si no existe en Softland, puede que tenga que comprarlo o crearlo antes de entregarlo.</p>
+  <label for="od">Qué necesitas</label><input id="od" required maxlength="120" placeholder="Ej.: café en grano 1 kg">
+  <div class="row2"><div><label for="oc">Cantidad</label><input id="oc" inputmode="decimal" required value="1"></div><div><label for="ou">Unidad</label><select id="ou"><option>UN</option><option>CJ</option><option>PQ</option><option>KG</option><option>LT</option></select></div></div>
+  <label for="oo">Observación</label><input id="oo" maxlength="200">
+  <div class="acts"><button type="button" class="btn" data-x>Cancelar</button><button class="btn pri">Agregar</button></div></form></div>`)}
+
+async function enviarSolicitud(btn){
+  const Y=yo(),a=areaDe(S.areaPed)||Y.pide[0];const sv=$('#solic')?.value.trim()||'';
+  if($('#solic')&&!sv){toast('Escribe el nombre de quien pide');$('#solic').focus();return}
+  const lineas=S.carrito.filter(l=>+l.cant>0).map(l=>({c:l.otro?null:l.c,d:l.d,g:l.g||'',s:l.s||'',u:l.u||'UN',cant:+l.cant,obs:(l.obs||'').slice(0,200),epp:!!l.epp,rev:l.epp?revDe(l):null,otro:!!l.otro,prev:l.epp?'esperando':null,done:false}));
+  if(!lineas.length){toast('La solicitud no tiene productos');return}
+  const auto=Y.jefe.some(x=>x.id===a.id);const now=Date.now();
+  const sol={area:a.id,areaNom:a.nombre,cc:a.cc,solicitante:sv||Y.nombre,creador:S.email,ts:now,fecha:hoyISO(),obs:($('#sobs')?.value||'').trim().slice(0,400),
+    estado:auto?'aprobada':'por_autorizar',lineas:auto?lineas.map(l=>revAuto(l,Y.roles,S.email)):lineas,aprob:auto?{por:S.email,ts:now,auto:true}:null,entregas:[],
+    hist:[{ts:now,por:S.email,txt:'Solicitud creada'+(sv?' por '+sv:'')},...(auto?[{ts:now,por:S.email,txt:'Autorizada automáticamente (la pidió la jefatura)'}]:[])]};
+  btn.disabled=true;btn.textContent='Enviando…';
+  try{const s=await store.crear(sol);
+    if(sv){try{let n=JSON.parse(localStorage.getItem('insNombres')||'[]');n=[sv,...n.filter(x=>x!==sv)].slice(0,15);localStorage.setItem('insNombres',JSON.stringify(n))}catch(e){}S.solicitante=sv}
+    S.carrito=[];guardarCarrito();closeModal();
+    if(auto)avisarAprobada(s);else aviso('jefatura',`${s.num} · ${a.nombre} pide autorización`,`${s.solicitante}: ${resumen(s)}`,{list:[a.jefatura,...(a.respaldos||[])],areaUrl:a.webhook});
+    toast(`${s.num} enviada${auto?' y autorizada':'. Tu jefatura recibió el aviso'}`);S.tab='mias';render()}
+  catch(er){btn.disabled=false;btn.textContent='Enviar solicitud';toast(errTxt(er))}}
+function avisarAprobada(s){const ls=s.lineas||[];const norm_=ls.filter(l=>!l.epp);
+  const esp=['prevencion','ti'].map(r=>[r,ls.filter(l=>l.epp&&l.prev==='pend'&&revDe(l)===r)]).filter(x=>x[1].length);
+  if(norm_.length)aviso('canal',`${s.num} · ${s.areaNom} autorizada`,`${norm_.length} producto(s) para preparar. ${resumen({lineas:norm_})}${esp.map(([r,x])=>` · ${x.length} esperan a ${REV[r].n}`).join('')}`);
+  for(const [r,x] of esp)aviso(r,`${s.num} · ${s.areaNom}: ${REV[r].corto} por aprobar`,`${s.solicitante}: ${resumen({lineas:x})}`,Object.entries(S.cfg?.personas||{}).filter(([,p])=>p.roles?.includes(r)&&p.activo!==false).map(([e])=>e));}
+
+/* ---------- lista de solicitudes y detalle ---------- */
+function filaSol(s,extra=''){const ent=(s.lineas||[]).length;
+  return `<button class="sol" data-ver="${s.id}"><span><span class="num">${esc(s.num)}</span> <span class="sub">· ${esc(s.areaNom)}</span><div class="meta">${esc(fmtTs(s.ts))} · ${esc(s.solicitante)} · ${ent} producto${ent!==1?'s':''}</div><div class="meta">${esc(resumen(s))}</div>${extra}</span><span style="text-align:right">${tagEst(s)}</span></button>`}
+function vMias(Y){const ids=new Set(Y.pide.map(a=>a.id));
+  let l=S.sols.filter(s=>ids.has(s.area));
+  if(S.fEst==='abiertas')l=l.filter(s=>!['cerrada','rechazada','cancelada'].includes(s.estado));
+  return `<section class="card"><div class="head"><h2>Solicitudes ${Y.pide.length===1?'de '+esc(Y.pide[0].nombre):'de tus áreas'}</h2><div class="chips">${[['abiertas','En curso'],['todas','Todas']].map(([k,n])=>`<button class="chip ${S.fEst===k?'on':''}" data-fest="${k}">${n}</button>`).join('')}</div></div>
+   <div class="list">${l.map(s=>filaSol(s)).join('')||'<p class="empty">No hay solicitudes en curso. Las nuevas aparecen aquí con su estado.</p>'}</div></section>`}
+function verSol(id){const s=S.sols.find(x=>x.id===id);if(!s)return;const Y=yo(),a=areaDe(s.area);
+  const puedeCancelar=s.estado==='por_autorizar'&&(Y.pide.some(x=>x.id===s.area));
+  const aprobar=s.estado==='por_autorizar'&&puedeAprobar(Y,s);
+  openModal(`<div class="ov" data-close><div class="sheet"><div class="head"><h3>${esc(s.num)}</h3>${tagEst(s)}</div>
+   <p class="sub">${esc(s.areaNom)} · CC ${esc(s.cc)} · pidió ${esc(s.solicitante)} el ${esc(fmtTs(s.ts))}</p>${s.obs?`<div class="box">${esc(s.obs)}</div>`:''}
+   ${s.rech?`<div class="box amar"><b>Rechazada</b> por ${esc(nomDe(s.rech.por))}: ${esc(s.rech.motivo||'sin motivo')}</div>`:''}
+   <div class="scroll"><table class="stack"><thead><tr><th>Producto</th><th class="n">Pedido</th><th class="n">Entregado</th><th>Estado</th></tr></thead><tbody>
+   ${(s.lineas||[]).map(l=>`<tr class="ln"><td><b>${esc(l.d)}</b><div class="sub">${l.c?esc(l.c):'Fuera de catálogo'}${l.obs?' · '+esc(l.obs):''}</div>${l.obsBod?`<div class="sub">Bodega: ${esc(l.obsBod)}</div>`:''}${l.prevObs?`<div class="sub">${REV[revDe(l)]?.n||'Revisión'}: ${esc(l.prevObs)}</div>`:''}</td>
+     <td class="n">${num(l.cant)} ${esc(l.u)}</td><td class="n">${l.done||l.ent?num(l.ent||0):'—'}</td><td>${esc(estLinea(s,l))}</td></tr>`).join('')}</tbody></table></div>
+   ${(s.entregas||[]).map(en=>`<div class="box"><b>Entrega ${esc(fmtF(en.fecha))}</b> · recibió ${esc(en.recibio)} · bodega ${esc(nomDe(en.por))}${en.folio?` · guía Softland ${esc(en.folio)}`:''}</div>`).join('')}
+   <ul class="tl">${(s.hist||[]).map(h=>`<li>${esc(fmtTs(h.ts))} · ${esc(h.txt)} · ${esc(nomDe(h.por))}</li>`).join('')}</ul>
+   <div class="acts">${puedeCancelar?`<button class="btn danger" data-cancel="${s.id}">Cancelar solicitud</button>`:''}${aprobar?`<button class="btn danger" data-rech="${s.id}">Rechazar</button><button class="btn ok" data-aprob="${s.id}">Autorizar</button>`:''}<button class="btn" data-x>Cerrar</button></div></div></div>`)}
+function estLinea(s,l){if(l.prev==='rech')return 'Rechazado por '+(REV[revDe(l)]?.n||'revisión');if(l.done)return LEST[l.est]||'Cerrado';
+  if(s.estado==='por_autorizar')return 'Por autorizar';if(['rechazada','cancelada'].includes(s.estado))return EST[s.estado].n;
+  if(l.epp&&l.prev==='pend')return 'Esperando a '+REV[revDe(l)].n;if(s.estado==='lista')return 'Lista para retiro';if(s.estado==='preparando')return 'En preparación';return 'Por preparar'}
+
+/* ---------- Autorizar (jefaturas) ---------- */
+function vAutorizar(Y){const l=S.sols.filter(s=>s.estado==='por_autorizar'&&puedeAprobar(Y,s));
+  const hechas=S.sols.filter(s=>s.aprob?.por===S.email||s.rech?.por===S.email).slice(0,15);
+  return `<section class="card"><h2>Por autorizar</h2><p class="sub">Se autoriza o rechaza la solicitud completa. ${Y.roles.has('subgerencia')?'Como Subgerencia ves todas las áreas.':''}</p>
+   <div class="list">${l.map(s=>filaSol(s,`<div class="chips" style="margin-top:8px"><span class="btn sm ok" role="presentation">Revisar</span></div>`)).join('')||'<p class="empty">Nada pendiente. Te llega un aviso por Teams cuando tu área pida algo.</p>'}</div></section>
+   ${hechas.length?`<section class="card"><h3>Revisadas por ti</h3><div class="list">${hechas.map(s=>filaSol(s)).join('')}</div></section>`:''}`}
+async function autorizar(id){try{const s=await store.mut(id,s=>{if(s.estado!=='por_autorizar')throw new Error('Esta solicitud ya fue revisada.');
+    const R=yo().roles;return {estado:'aprobada',aprob:{por:S.email,ts:Date.now()},lineas:s.lineas.map(l=>revAuto(l,R,S.email)),hist:hist(s,'Autorizada')}});
+  closeModal();avisarAprobada(s);toast(`${s.num} autorizada`)}catch(er){toast(errTxt(er))}}
+function rechazarForm(id){const s=S.sols.find(x=>x.id===id);openModal(`<div class="ov" data-close><form class="sheet" id="frech" data-id="${id}"><h3>Rechazar ${esc(s.num)}</h3>
+  <label for="rmot">Motivo (lo ve el área)</label><textarea id="rmot" required maxlength="300"></textarea><div class="acts"><button type="button" class="btn" data-x>Volver</button><button class="btn pri">Rechazar</button></div></form></div>`)}
+
+/* ---------- Prevención y TI ---------- */
+function vPrev(Y,rv){const l=S.sols.filter(s=>(s.lineas||[]).some(l=>lineaEnPrev(s,l,rv)));
+  const rev=S.sols.filter(s=>(s.lineas||[]).some(x=>x.prevPor===S.email)).slice(0,15);
+  return `<section class="card"><h2>${rv==='ti'?'Informática por aprobar':'EPP por aprobar'}</h2><p class="sub">Solo llegan aquí ${rv==='ti'?'los productos de informática (teclados, mouse, equipos)':'los elementos de protección personal'}, ya autorizados por la jefatura. Se aprueba producto por producto.</p>
+   ${l.map(s=>`<div class="card" style="margin-top:12px"><div class="head"><div><span class="sol" style="display:inline;border:0;padding:0"><span class="num">${esc(s.num)}</span></span> <span class="sub">· ${esc(s.areaNom)} · ${esc(s.solicitante)} · ${esc(fmtTs(s.ts))}</span></div></div>
+     <div class="scroll"><table class="stack"><thead><tr><th>Producto</th><th class="n">Cantidad</th><th>Decisión</th><th>Comentario</th></tr></thead><tbody>
+     ${s.lineas.map((x,i)=>lineaEnPrev(s,x,rv)?`<tr><td><b>${esc(x.d)}</b><div class="sub">${esc(x.c||'Fuera de catálogo')}${x.obs?' · '+esc(x.obs):''}</div></td><td class="n">${num(x.cant)} ${esc(x.u)}</td>
+       <td><select data-pdec="${s.id}:${i}" aria-label="Decisión"><option value="ok">Aprobar</option><option value="rech">Rechazar</option></select></td><td><input data-pobs="${s.id}:${i}" maxlength="200" aria-label="Comentario"></td></tr>`:'').join('')}</tbody></table></div>
+     <div class="acts"><button class="btn ok" data-pguardar="${s.id}">Guardar decisión</button></div></div>`).join('')||`<p class="empty">No hay ${rv==='ti'?'productos de informática':'EPP'} pendientes.</p>`}</section>
+   ${rev.length?`<section class="card"><h3>Revisadas por ti</h3><div class="list">${rev.map(s=>filaSol(s)).join('')}</div></section>`:''}`}
+async function guardarPrev(id){const rvG=S.tab==='ti'?'ti':'prevencion';const dec={};document.querySelectorAll(`[data-pdec^="${id}:"]`).forEach(el=>{const i=+el.dataset.pdec.split(':')[1];dec[i]={v:el.value,o:document.querySelector(`[data-pobs="${id}:${i}"]`)?.value.trim()||''}});
+  try{const s=await store.mut(id,s=>{const ls=s.lineas.map((l,i)=>dec[i]&&l.prev==='pend'&&revDe(l)===rvG?{...l,prev:dec[i].v,prevPor:S.email,prevTs:Date.now(),prevObs:dec[i].o,...(dec[i].v==='rech'?{done:true,est:'rech_prev',ent:0}:{})}:l);
+      const ok=Object.values(dec).filter(d=>d.v==='ok').length,r=Object.values(dec).length-ok;const ns={...s,lineas:ls};
+      return {lineas:ls,estado:cerrarSiCorresponde(ns),hist:hist(s,`${REV[rvG]?.n||'Revisión'}: ${ok} aprobado(s)${r?`, ${r} rechazado(s)`:''}`)}});
+    const ok=s.lineas.filter(l=>l.prevPor===S.email&&l.prev==='ok'&&!l.done);if(ok.length)aviso('canal',`${s.num} · ${s.areaNom}: ${REV[rvG].corto} aprobados por ${REV[rvG].n}`,resumen({lineas:ok}));
+    toast('Decisión guardada')}catch(er){toast(errTxt(er))}}
+
+/* ---------- Bodega ---------- */
+function vBodega(Y){
+  const abiertas=S.sols.filter(s=>['aprobada','preparando','lista'].includes(s.estado));
+  const porEntregar=abiertas.filter(s=>s.lineas.some(l=>lineaEntregable(s,l)));
+  const soloPrev=abiertas.filter(s=>!s.lineas.some(l=>lineaEntregable(s,l)));
+  const sinExp=pendientesExport();
+  const tabs=[['pendientes','Por preparar',porEntregar.length],['export','Exportar a Softland',sinExp.length],['historial','Historial',0]];
+  let body='';
+  if(S.bTab==='pendientes')body=`<div class="list">${porEntregar.map(s=>filaSol(s,`<div class="meta">${s.lineas.filter(l=>lineaEntregable(s,l)).length} línea(s) para entregar${s.lineas.some(l=>lineaEnPrev(s,l))?' · otras esperan a '+[...new Set(s.lineas.filter(l=>lineaEnPrev(s,l)).map(l=>REV[revDe(l)].n))].join(' y '):''}</div>`)).join('')||'<p class="empty">No hay solicitudes autorizadas por preparar.</p>'}</div>
+    ${soloPrev.length?`<h3 style="margin-top:18px">Esperando a Prevención o TI</h3><div class="list">${soloPrev.map(s=>filaSol(s)).join('')}</div>`:''}`;
+  else if(S.bTab==='export')body=vExport(sinExp);
+  else{const q=norm(S.q2||'');const l=S.sols.filter(s=>!q||norm(s.num+' '+s.areaNom+' '+s.solicitante+' '+(s.lineas||[]).map(l=>l.d).join(' ')).includes(q)).slice(0,150);
+    body=`<div class="filt"><input type="search" id="q2" placeholder="Buscar N°, área, persona o producto" value="${esc(S.q2||'')}" aria-label="Buscar solicitud"></div><div class="list">${l.map(s=>filaSol(s)).join('')||'<p class="empty">Sin resultados.</p>'}</div>`}
+  return `<section class="card"><div class="head"><h2>Bodega</h2><div class="chips">${tabs.map(([k,n,c])=>`<button class="chip ${S.bTab===k?'on':''}" data-btab="${k}">${n}${c?` (${c})`:''}</button>`).join('')}</div></div>${body}</section>`}
+function verBodega(id){const s=S.sols.find(x=>x.id===id);if(!s)return;const cat=Object.fromEntries((S.cat?.items||[]).map(p=>[p.c,p]));
+  const ent=s.lineas.map((l,i)=>[l,i]).filter(([l])=>lineaEntregable(s,l));
+  openModal(`<div class="ov" data-close><form class="sheet" id="fent" data-id="${id}"><div class="head"><h3>${esc(s.num)} · ${esc(s.areaNom)}</h3>${tagEst(s)}</div>
+   <p class="sub">Pidió ${esc(s.solicitante)} · ${esc(fmtTs(s.ts))} · CC ${esc(s.cc)}${s.aprob?` · autorizó ${esc(nomDe(s.aprob.por))}`:''}</p>${s.obs?`<div class="box">${esc(s.obs)}</div>`:''}
+   <div class="chips" style="margin-top:10px">${s.estado==='aprobada'?`<button type="button" class="btn sm" data-bprep="${id}">Marcar en preparación</button>`:''}${s.estado!=='lista'?`<button type="button" class="btn sm" data-blista="${id}">Avisar: lista para retiro</button>`:''}</div>
+   <div class="scroll"><table class="stack"><thead><tr><th>Producto</th><th class="n">Pedido</th><th class="n">Stock</th><th class="n">Entregar</th><th>Observación bodega</th></tr></thead><tbody>
+   ${ent.map(([l,i])=>{const p=cat[l.c];return `<tr><td><b>${esc(l.d)}</b><div class="sub">${l.c?esc(l.c):'<b>Fuera de catálogo</b>'}${p?.ub?` · <span class="ub">${esc(p.ub)}</span>`:''}${l.obs?' · '+esc(l.obs):''}</div>${l.otro?`<input list="catL" data-bcod="${i}" placeholder="Asignar código Softland (opcional)" style="margin-top:4px" aria-label="Código Softland">`:''}</td>
+     <td class="n">${num(l.cant)} ${esc(l.u)}</td><td class="n">${p?num(p.q):'—'}</td><td class="n"><input style="width:84px;text-align:right" inputmode="decimal" data-bent="${i}" value="${esc(l.cant)}" aria-label="Cantidad a entregar"></td>
+     <td><input data-bobs="${i}" maxlength="200" placeholder="Ej.: solo en amarillo" aria-label="Observación de bodega"></td></tr>`}).join('')}</tbody></table></div>
+   <datalist id="catL">${(S.cat?.items||[]).slice(0,1500).map(p=>`<option value="${esc(p.c)}">${esc(p.d)}</option>`).join('')}</datalist>
+   ${s.lineas.some(l=>lineaEnPrev(s,l))?'<div class="box amar">Hay productos de esta solicitud esperando a Prevención o TI. Si entregas ahora, esos se entregan después en una segunda entrega.</div>':''}
+   <div class="box">Si entregas menos de lo pedido, lo que falta se cierra (Parcial o Pendiente por stock) y el área vuelve a pedirlo. Con 0 se cierra la línea sin entregar.</div>
+   <div class="row2"><div><label for="brec">Recibió o retiró</label><input id="brec" required maxlength="80" value="${esc(s.solicitante)}"></div><div><label for="bfec">Fecha de entrega</label><input id="bfec" type="date" required value="${hoyISO()}" max="${hoyISO()}"></div></div>
+   <div class="acts"><button type="button" class="btn" data-x>Cerrar</button><button class="btn ok">Confirmar entrega</button></div></form></div>`)}
+async function confirmarEntrega(form,btn){const id=form.dataset.id,rec=$('#brec').value.trim(),fec=$('#bfec').value;if(!rec||!fec){toast('Falta quién recibió y la fecha');return}
+  const vals={};form.querySelectorAll('[data-bent]').forEach(el=>{const i=+el.dataset.bent;vals[i]={q:Math.max(0,parseFloat(String(el.value).replace(',','.'))||0),o:form.querySelector(`[data-bobs="${i}"]`)?.value.trim()||'',c:form.querySelector(`[data-bcod="${i}"]`)?.value.trim().toUpperCase()||''}});
+  const codes=new Set((S.cat?.items||[]).map(p=>p.c));
+  const stk=Object.fromEntries((S.cat?.items||[]).map(p=>[p.c,+p.q||0]));const sol0=S.sols.find(x=>x.id===id);
+  const exceso=Object.entries(vals).filter(([i,v])=>{const c=v.c||sol0?.lineas[+i]?.c;return c&&c in stk&&v.q>stk[c]}).map(([i,v])=>v.c||sol0.lineas[+i].c);
+  if(exceso.length&&form.dataset.okStock!=='1'){form.dataset.okStock='1';let b=form.querySelector('#avStock');if(!b){b=document.createElement('div');b.id='avStock';b.className='box amar';form.querySelector('.acts').before(b)}
+    b.innerHTML=`<b>Ojo:</b> según el último stock de Softland (${esc(fmtTs(S.cat?.fecha))}) no alcanza para ${exceso.map(esc).join(', ')}. Si la guía sale con más de lo que hay, Softland la rechaza. Revisa el stock o toca Confirmar entrega otra vez para seguir igual.`;b.scrollIntoView({block:'nearest'});return}
+  for(const v of Object.values(vals))if(v.c&&!codes.has(v.c)){toast(`El código ${v.c} no está en el catálogo de Softland`);return}
+  btn.disabled=true;
+  try{const s=await store.mut(id,s=>{const eid=Date.now().toString(36);const ls=s.lineas.map((l,i)=>{const v=vals[i];if(!v||!lineaEntregable(s,l))return l;
+        const p=v.c?(S.cat.items.find(x=>x.c===v.c)):null;const est=v.q>=l.cant?'entregado':v.q>0?'parcial':'sin_stock';
+        return {...l,...(p?{c:p.c,d:p.d+' ('+l.d+')',u:p.u,g:String(p.g).replace(/\s+/g,' ').trim(),s:p.s}:{}),ent:v.q,est,obsBod:v.o,done:true,eid}});
+      const lns=ls.map((l,i)=>l.eid===eid&&l.ent>0?{i,cant:l.ent}:null).filter(Boolean);
+      const en={id:eid,fecha:fec,recibio:rec,por:S.email,ts:Date.now(),lineas:lns,folio:null};const ns={...s,lineas:ls};
+      return {lineas:ls,entregas:[...(s.entregas||[]),en],estado:cerrarSiCorresponde(ns)==='cerrada'?'cerrada':'aprobada',hist:hist(s,`Entrega registrada: ${lns.length} producto(s), recibió ${rec}`)}});
+    closeModal();toast(`${s.num}: entrega registrada`)}catch(er){btn.disabled=false;toast(errTxt(er))}}
+async function marcar(id,estado){try{const s=await store.mut(id,s=>({estado,[estado==='lista'?'lista':'prep']:{por:S.email,ts:Date.now()},hist:hist(s,estado==='lista'?'Lista para retiro':'En preparación')}));
+  toast(estado==='lista'?`${s.num}: el área ve que está lista para retiro`:`${s.num} en preparación`);closeModal();verBodega(id)}catch(er){toast(errTxt(er))}}
+
+/* ---------- Exportar a Softland ---------- */
+function pendientesExport(){const out=[];for(const s of S.sols)for(const en of s.entregas||[]){if(en.folio)continue;
+  const ls=en.lineas.map(x=>({...s.lineas[x.i],cant:x.cant})).filter(l=>l.c);if(ls.length)out.push({s,en,ls,otros:en.lineas.length-ls.length,sinStock:[]})}
+  const st=Object.fromEntries((S.cat?.items||[]).map(p=>[p.c,+p.q||0]));const usado={};out.sort((a,b)=>a.s.n-b.s.n||a.en.ts-b.en.ts);
+  for(const x of out)for(const l of x.ls){usado[l.c]=(usado[l.c]||0)+l.cant;if(l.c in st&&usado[l.c]>st[l.c])x.sinStock.push(l.c)}
+  return out.sort((a,b)=>a.s.n-b.s.n||a.en.ts-b.en.ts)}
+function vExport(p){return `<p class="sub">Junta las entregas que aún no se suben a Softland: una guía de salida por entrega, concepto 07 (consumo centro de costo), bodega ${esc(S.cfg?.bodega||'2')}. Se carga en Inventario y Facturación → Bodega → Captura de Guías de Salida Externas.</p>
+  ${p.length?`<div class="scroll"><table><thead><tr><th>Solicitud</th><th>Área · CC</th><th>Entrega</th><th class="n">Productos</th></tr></thead><tbody>${p.map(x=>`<tr><td><b>${esc(x.s.num)}</b></td><td>${esc(x.s.areaNom)} · ${esc(x.s.cc)}</td><td>${esc(fmtF(x.en.fecha))}${x.en.rechSoft?.length?`<div class="sub" style="color:var(--bad)">No entró como guía ${esc(x.en.rechSoft.at(-1).folio)}: ${esc(x.en.rechSoft.at(-1).motivo)}</div>`:''}${x.sinStock.length?`<div class="sub" style="color:var(--bad)">Stock Softland insuficiente: ${x.sinStock.map(esc).join(', ')}</div>`:''}</td><td class="n">${x.ls.length}${x.otros?` <span class="sub">(+${x.otros} sin código, no se exporta)</span>`:''}</td></tr>`).join('')}</tbody></table></div>
+  <div class="row2" style="max-width:520px"><div><label for="folio">Folio de la primera guía</label><input id="folio" inputmode="numeric" placeholder="Ej.: 4593" value="${esc(S.ultFolio?S.ultFolio+1:'')}"></div><div style="align-self:end"><button class="btn pri" data-exportar style="width:100%">Exportar a Softland</button></div></div>
+  <p class="note">Usará los folios ${'<span id="rangoF">'}${S.ultFolio?`${S.ultFolio+1} a ${S.ultFolio+p.length}`:'desde el que escribas'}</span>. Después de descargar, las entregas quedan marcadas como exportadas para no subirlas dos veces.</p>`:'<p class="empty">No hay entregas pendientes de exportar.</p>'}
+  ${expRecientes()}`}
+function expRecientes(){const r=[];for(const s of S.sols)for(const en of s.entregas||[])if(en.folio)r.push({s,en});r.sort((a,b)=>(b.en.expTs||0)-(a.en.expTs||0));
+  return r.length?`<h3 style="margin-top:18px">Exportadas</h3><div class="scroll"><table><thead><tr><th>Guía</th><th>Solicitud</th><th>Área</th><th>Exportada</th><th></th></tr></thead><tbody>${r.slice(0,20).map(x=>`<tr><td><b>${esc(x.en.folio)}</b></td><td>${esc(x.s.num)}</td><td>${esc(x.s.areaNom)}</td><td>${esc(fmtTs(x.en.expTs))} · ${esc(nomDe(x.en.expPor))}</td><td><div class="chips"><button class="btn sm" data-reexp="${x.s.id}:${x.en.id}">Descargar de nuevo</button><button class="btn sm danger" data-noexp="${x.s.id}:${x.en.id}">No entró en Softland</button></div></td></tr>`).join('')}</tbody></table></div>`:''}
+const asciiSoft=t=>String(t||'').normalize('NFD').replace(/[̀-ͯ]/g,'').replace(/[";\r\n]/g,' ').replace(/[^\x20-\x7E]/g,'').trim();
+function lineasGuia(folio,s,en,ls){const bod=S.cfg?.bodega||'2',con=S.cfg?.concepto||'07';const [y,m,d]=en.fecha.split('-');const q=v=>'"'+v+'"';
+  return ls.map(l=>{const f=new Array(58).fill('');f[0]=q(bod);f[1]=String(folio);f[2]=q(`${d}/${m}/${y}`);f[3]=q(con);f[4]=q(asciiSoft(`${s.num} ${s.areaNom}`).toUpperCase().slice(0,60));
+    f[6]=q(s.cc);f[19]=q(asciiSoft(en.recibio).toUpperCase().slice(0,30));f[21]=q(asciiSoft(s.solicitante).toUpperCase().slice(0,30));f[37]=q(l.c);f[38]=q(asciiSoft(l.d).toUpperCase().slice(0,255));f[39]=q(asciiSoft(l.u||'UN'));f[40]=String(+l.cant);return f.join(';')})}
+function descargar(nombre,texto){const b=new Blob([texto],{type:'text/plain'});const a=document.createElement('a');a.href=URL.createObjectURL(b);a.download=nombre;document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},500)}
+async function exportar(btn){const p=pendientesExport();const f0=parseInt($('#folio').value,10);if(!f0||f0<1){toast('Escribe el folio de la primera guía');$('#folio').focus();return}
+  const rows=[],asig=[];p.forEach((x,k)=>{rows.push(...lineasGuia(f0+k,x.s,x.en,x.ls));asig.push({sid:x.s.id,eid:x.en.id,folio:f0+k})});
+  const nombre=`guias_salida_${f0}_${f0+p.length-1}_${hoyISO().replaceAll('-','')}.txt`;descargar(nombre,rows.join('\r\n')+'\r\n');
+  btn.disabled=true;
+  try{for(const a of asig)await store.mut(a.sid,s=>({entregas:s.entregas.map(e=>e.id===a.eid?{...e,folio:a.folio,expTs:Date.now(),expPor:S.email}:e),hist:hist(s,`Exportada a Softland, guía ${a.folio}`)}));
+    S.ultFolio=f0+p.length-1;toast(`Listo: ${p.length} guía(s), folios ${f0} a ${f0+p.length-1}. Súbelo en Captura de Guías de Salida Externas.`,7000)}
+  catch(er){btn.disabled=false;toast('El archivo se descargó, pero no se pudo marcar todo como exportado: '+errTxt(er),8000)}}
+function reexportar(k){const [sid,eid]=k.split(':');const s=S.sols.find(x=>x.id===sid);const en=s?.entregas.find(e=>e.id===eid);if(!en)return;
+  const ls=en.lineas.map(x=>({...s.lineas[x.i],cant:x.cant})).filter(l=>l.c);descargar(`guia_salida_${en.folio}.txt`,lineasGuia(en.folio,s,en,ls).join('\r\n')+'\r\n')}
+
+/* ---------- Reportes de consumo ---------- */
+function consumo(Y,mes){const costo=Object.fromEntries((S.cat?.items||[]).map(p=>[p.c,+p.p||0]));const areasOk=Y.bodega?null:new Set(Y.aprueba.map(a=>a.id));const rows=[];
+  for(const s of S.sols){if(areasOk&&!areasOk.has(s.area))continue;for(const en of s.entregas||[]){if(mes&&!String(en.fecha).startsWith(mes))continue;
+    for(const x of en.lineas){const l=s.lineas[x.i];const cu=l.c?costo[l.c]||0:0;rows.push({fecha:en.fecha,num:s.num,area:s.areaNom,cc:s.cc,codigo:l.c||'',producto:l.d,grupo:l.g||'',subgrupo:l.s||'',cant:+x.cant,unidad:l.u,costo:cu,total:cu*x.cant,recibio:en.recibio,solicitante:s.solicitante,guia:en.folio||''})}}}
+  return rows}
+function vReportes(Y){const rows=consumo(Y,S.rMes);const porA={};for(const r of rows){(porA[r.area]??={t:0,n:0,g:{}});porA[r.area].t+=r.total;porA[r.area].n++;porA[r.area].g[r.grupo||'Fuera de catálogo']=(porA[r.area].g[r.grupo||'Fuera de catálogo']||0)+r.total}
+  const tot=rows.reduce((a,r)=>a+r.total,0);const meses=[...new Set(S.sols.flatMap(s=>(s.entregas||[]).map(e=>String(e.fecha).slice(0,7))))].sort().reverse();if(!meses.includes(S.rMes))meses.unshift(S.rMes);
+  return `<section class="card"><div class="head"><h2>Consumo por área</h2><div class="chips"><select id="rMes" aria-label="Mes" style="width:auto">${meses.map(m=>`<option value="${m}" ${m===S.rMes?'selected':''}>${m.split('-').reverse().join('-')}</option>`).join('')}<option value="" ${!S.rMes?'selected':''}>Todo</option></select><button class="btn sm" data-xls>Descargar Excel</button></div></div>
+   <p class="sub">Valorizado al costo neto (costo promedio de Softland, sin IVA) de la última carga de stock. ${Y.bodega?'Bodega ve todas las áreas.':'Ves solo las áreas que autorizas.'}</p>
+   <div class="kpis"><div class="kpi" style="background:var(--azul)"><b>${clp(tot)}</b><span>Consumo del período</span></div><div class="kpi" style="background:var(--info)"><b>${new Set(rows.map(r=>r.num)).size}</b><span>Solicitudes entregadas</span></div><div class="kpi" style="background:var(--ok)"><b>${rows.length}</b><span>Líneas entregadas</span></div></div>
+   <div class="scroll"><table><thead><tr><th>Área</th><th>Principales grupos</th><th class="n">Líneas</th><th class="n">Total neto</th></tr></thead><tbody>
+   ${Object.entries(porA).sort((a,b)=>b[1].t-a[1].t).map(([a,v])=>`<tr><td><b>${esc(a)}</b></td><td class="sub">${Object.entries(v.g).sort((x,y)=>y[1]-x[1]).slice(0,3).map(([g,t])=>`${esc(g)} ${clp(t)}`).join(' · ')}</td><td class="n">${v.n}</td><td class="n"><b>${clp(v.t)}</b></td></tr>`).join('')||'<tr><td colspan="4" class="empty">Sin entregas en el período.</td></tr>'}</tbody></table></div></section>`}
+function xlsConsumo(){if(!window.XLSX){toast('Cargando el generador de Excel, intenta en unos segundos');return}const rows=consumo(yo(),S.rMes);
+  const ws=XLSX.utils.json_to_sheet(rows.map(r=>({Fecha:fmtF(r.fecha),Solicitud:r.num,Área:r.area,CC:r.cc,Código:r.codigo,Producto:r.producto,Grupo:r.grupo,Subgrupo:r.subgrupo,Cantidad:r.cant,Unidad:r.unidad,'Costo unit. neto':r.costo,'Total neto':Math.round(r.total),Recibió:r.recibio,Solicitante:r.solicitante,'Guía Softland':r.guia})));
+  const wb=XLSX.utils.book_new();XLSX.utils.book_append_sheet(wb,ws,'Consumo');XLSX.writeFile(wb,`consumo_bodega_${S.rMes||'todo'}.xlsx`)}
+
+/* ---------- Administración ---------- */
+function vAdmin(Y){const t=[['catalogo','Catálogo'],['areas','Áreas y jefaturas'],['personas','Personas y roles'],['avisos','Avisos Teams']];
+  const body={catalogo:aCatalogo,areas:aAreas,personas:aPersonas,avisos:aAvisos}[S.aTab]();
+  return `<section class="card"><div class="head"><h2>Administración</h2><div class="chips">${t.map(([k,n])=>`<button class="chip ${S.aTab===k?'on':''}" data-atab="${k}">${n}</button>`).join('')}</div></div>${body}</section>`}
+function aCatalogo(){const cat=catalogo(),cc=S.catcfg||CATCFG0;const subs={};for(const p of cat){(subs[p.k]??={g:p.g,s:p.s,n:0,stock:0});subs[p.k].n++;if(p.q>0)subs[p.k].stock++}
+  const q=norm(S.q3||'');const prods=q?cat.filter(p=>norm(p.d+' '+p.c).includes(q)).slice(0,60):[];
+  return `<p class="sub">Elige qué se puede pedir. Marca un subgrupo completo o ajusta productos sueltos. Lo marcado como EPP pasa por Prevención y lo marcado como TI pasa por TI, después de la jefatura. Stock al ${esc(fmtTs(S.cat?.fecha)||'—')} (${cat.length} productos en bodega ${esc(S.cfg?.bodega||'2')}).</p>
+   <div class="scroll"><table><thead><tr><th>Grupo · subgrupo</th><th class="n">Productos</th><th class="n">Con stock</th><th>Se puede pedir</th><th>EPP</th><th>TI</th></tr></thead><tbody>
+   ${Object.entries(subs).sort((a,b)=>a[0].localeCompare(b[0])).map(([k,v])=>`<tr><td><b>${esc(v.g)}</b> · ${esc(v.s)}</td><td class="n">${v.n}</td><td class="n">${v.stock}</td><td><input type="checkbox" data-csub="${esc(k)}" ${cc.sub?.[k]?'checked':''} aria-label="Se puede pedir ${esc(v.s)}"></td><td><input type="checkbox" data-cepp="${esc(k)}" ${cc.epp?.[k]?'checked':''} aria-label="EPP ${esc(v.s)}"></td><td><input type="checkbox" data-cti="${esc(k)}" ${cc.ti?.[k]?'checked':''} aria-label="TI ${esc(v.s)}"></td></tr>`).join('')}</tbody></table></div>
+   <h3 style="margin-top:18px">Productos sueltos</h3><div class="filt"><input type="search" id="q3" placeholder="Buscar producto para habilitar o quitar" value="${esc(S.q3||'')}" aria-label="Buscar producto"></div>
+   ${prods.length?`<div class="scroll"><table><thead><tr><th>Producto</th><th class="n">Stock</th><th>Se puede pedir</th><th>EPP</th><th>TI</th></tr></thead><tbody>${prods.map(p=>`<tr><td><b>${esc(p.d)}</b><div class="sub">${esc(p.c)} · ${esc(p.g)} · ${esc(p.s)}${cc.prod?.[p.c]!==undefined?' · ajustado a mano':''}</div></td><td class="n">${num(p.q)}</td>
+     <td><input type="checkbox" data-cprod="${esc(p.c)}" ${p.hab?'checked':''} aria-label="Se puede pedir"></td><td><input type="checkbox" data-ceppp="${esc(p.c)}" ${p.eppP?'checked':''} aria-label="EPP"></td><td><input type="checkbox" data-ctip="${esc(p.c)}" ${p.tiP?'checked':''} aria-label="TI"></td></tr>`).join('')}</tbody></table></div>`:q?'<p class="empty">Sin resultados.</p>':''}
+   <h3 style="margin-top:18px">Carga del catálogo</h3><p class="sub">Normalmente lo sube solo el programa de carga desde Softland a las 8:00 y 14:00. Mientras tanto puedes subir a mano el archivo JSON que genera.</p>
+   <input type="file" id="catFile" accept=".json,application/json" aria-label="Archivo de catálogo">`}
+function aAreas(){const ar=S.cfg?.areas||[];
+  return `<p class="sub">El usuario del área es la cuenta compartida con que piden (puede tener forma de correo aunque el buzón no exista). La jefatura y sus respaldos autorizan; Subgerencia autoriza todas.</p>
+   <div class="scroll"><table class="stack"><thead><tr><th>Área</th><th>CC</th><th>Jefatura</th><th>Correo jefatura</th><th>Respaldos (correos, separados por coma)</th><th>Usuario del área</th></tr></thead><tbody>
+   ${ar.map((a,i)=>`<tr><td><input data-ar="${i}:nombre" value="${esc(a.nombre)}" aria-label="Área"></td><td><input data-ar="${i}:cc" value="${esc(a.cc)}" style="width:96px" aria-label="Centro de costo"></td><td><input data-ar="${i}:jefNombre" value="${esc(a.jefNombre)}" aria-label="Nombre jefatura"></td>
+     <td><input data-ar="${i}:jefatura" value="${esc(a.jefatura)}" aria-label="Correo jefatura"></td><td><input data-ar="${i}:respaldos" value="${esc((a.respaldos||[]).join(', '))}" aria-label="Respaldos"></td><td><input data-ar="${i}:usuario" value="${esc(a.usuario)}" aria-label="Usuario del área"></td></tr>`).join('')}</tbody></table></div>
+   ${ar.length?'':'<div class="box amar">Todavía no hay áreas guardadas. Carga el archivo <b>config_inicial_insumos.json</b> (está en la carpeta de la app en OneDrive) con el botón de abajo.</div>'}
+   <div class="acts"><label class="btn" style="display:inline-flex;align-items:center;margin:0">Cargar configuración desde archivo<input type="file" id="cfgFile" accept=".json,application/json" hidden></label><button class="btn" data-addarea>+ Agregar área</button><button class="btn pri" data-saveareas>Guardar áreas</button></div>
+   <p class="note">Las cuentas (correo y clave) se crean en Firebase → Authentication, igual que en la app de neumáticos. La clave fija del usuario de área la restablece el administrador desde ahí.</p>`}
+function aPersonas(){const ps=S.cfg?.personas||{};const ar=S.cfg?.areas||[];const filas=new Map();
+  for(const [e,p] of Object.entries(ps))filas.set(e,{nombre:p.nombre,roles:p.roles||[],activo:p.activo!==false,de:'Rol'});
+  for(const a of ar){for(const [e,de] of [[low(a.jefatura),'Jefatura '+a.nombre],[low(a.usuario),'Usuario área '+a.nombre],...(a.respaldos||[]).map(r=>[low(r),'Respaldo '+a.nombre])]){if(!e)continue;const f=filas.get(e)||{nombre:ps[e]?.nombre||'',roles:ps[e]?.roles||[],activo:ps[e]?.activo!==false,de:''};f.de=[f.de==='Rol'?'':f.de,de].filter(Boolean).join(' · ');filas.set(e,f)}}
+  return `<p class="sub">Roles extra: Administrador (Camila y Seba), Bodega (prepara, entrega y exporta), Prevención (aprueba EPP), TI / Informática (aprueba productos de informática) y Subgerencia (autoriza todo). Las jefaturas y usuarios de área salen de la pestaña Áreas. Desactivar deja a la persona sin acceso a esta app.</p>
+   <div class="scroll"><table class="stack"><thead><tr><th>Correo</th><th>Nombre</th><th>Roles extra</th><th>En áreas</th><th>Activo</th></tr></thead><tbody>
+   ${[...filas.entries()].sort().map(([e,f])=>`<tr><td>${esc(e)}</td><td><input data-pn="${esc(e)}" value="${esc(f.nombre)}" aria-label="Nombre"></td><td><div class="chips">${Object.entries(ROLN).map(([r,n])=>`<label class="chip" style="display:flex;gap:6px;align-items:center;margin:0"><input type="checkbox" data-pr="${esc(e)}:${r}" ${f.roles.includes(r)?'checked':''}> ${n}</label>`).join('')}</div></td><td class="sub">${esc(f.de)}</td><td><input type="checkbox" data-pa="${esc(e)}" ${f.activo?'checked':''} ${SUPER_ADMINS.includes(e)?'disabled':''} aria-label="Activo"></td></tr>`).join('')}</tbody></table></div>
+   <div class="row2" style="max-width:640px"><div><label for="npe">Agregar persona (correo)</label><input id="npe" type="email" placeholder="nombre@estafetaexpress.cl"></div><div><label for="npn">Nombre</label><input id="npn"></div></div>
+   <div class="acts"><button class="btn pri" data-savepers>Guardar personas</button></div>`}
+function aAvisos(){const av=S.cfg?.avisos||{};
+  return `<p class="sub">Pega aquí la dirección (URL) de cada flujo de Teams "Publicar en un canal cuando se recibe una solicitud de webhook". La app manda una tarjeta con el título, el detalle y los destinatarios.</p>
+   <label for="avc">Canal "Solicitudes Bodega" (Camila y Franklin)</label><input id="avc" value="${esc(av.canal||'')}" placeholder="https://…">
+   <label for="avp">Prevención</label><input id="avp" value="${esc(av.prevencion||'')}" placeholder="https://…">
+   <label for="avt">TI / Informática</label><input id="avt" value="${esc(av.ti||'')}" placeholder="https://…">
+   <label for="avj">Jefaturas (por defecto)</label><input id="avj" value="${esc(av.jefaturas||'')}" placeholder="https://…">
+   <p class="note">Si un área necesita su propio chat, se agrega un flujo por área más adelante. La jefatura de Mecánico (Gmail) recibe por correo desde el flujo.</p>
+   <div class="acts"><button class="btn" data-testav>Enviar aviso de prueba</button><button class="btn pri" data-saveav>Guardar</button></div>`}
+async function guardarCfg(mod,msg){const cfg=structuredClone(S.cfg||CFG0);mod(cfg);
+  const miembros=new Set([...SUPER_ADMINS,...Object.keys(cfg.personas||{})]);for(const a of cfg.areas||[]){[a.jefatura,a.usuario,...(a.respaldos||[])].forEach(e=>e&&miembros.add(low(e)))}
+  cfg.miembros=[...miembros];cfg.pide={};cfg.aprueba={};
+  for(const a of cfg.areas||[]){for(const e of [a.usuario,a.jefatura])if(e)(cfg.pide[low(e)]??=[]).push(a.id);for(const e of [a.jefatura,...(a.respaldos||[])])if(e)(cfg.aprueba[low(e)]??=[]).push(a.id)}
+  try{await store.setCfg('general',cfg);toast(msg||'Guardado')}catch(er){toast(errTxt(er))}}
+async function guardarCatcfg(mod){const c=structuredClone(S.catcfg||CATCFG0);c.sub??={};c.epp??={};c.prod??={};c.eppProd??={};c.ti??={};c.tiProd??={};mod(c);try{await store.setCfg('catcfg',c)}catch(er){toast(errTxt(er))}}
+
+/* ============================ eventos ============================ */
+document.addEventListener('click',async e=>{const t=e.target.closest('button,[data-close]');if(!t)return;const d=t.dataset;
+  if(t.matches('[data-close]')&&e.target===t){closeModal();return}
+  if(d.x!==undefined){closeModal();return}
+  if(d.tab){S.tab=d.tab;S.q='';render();window.scrollTo(0,0);return}
+  if(d.g!==undefined){S.fG=d.g;render();return}
+  if(d.add){agregar(d.add,1);return}
+  if(d.mas){agregar(d.mas,+d.d);return}
+  if(d.otro!==undefined){otroForm();return}
+  if(d.vercarro!==undefined){verCarro();return}
+  if(d.cdel){S.carrito.splice(+d.cdel,1);guardarCarrito();render();if(S.carrito.length)verCarro();else closeModal();return}
+  if(d.fest){S.fEst=d.fest;render();return}
+  if(d.ver){const Y=yo();const s=S.sols.find(x=>x.id===d.ver);if(S.tab==='bodega'&&s&&s.lineas.some(l=>lineaEntregable(s,l)))verBodega(d.ver);else verSol(d.ver);return}
+  if(d.cancel){try{await store.mut(d.cancel,s=>{if(s.estado!=='por_autorizar')throw new Error('Ya fue revisada, no se puede cancelar.');return {estado:'cancelada',hist:hist(s,'Cancelada por el área')}});closeModal();toast('Solicitud cancelada')}catch(er){toast(errTxt(er))}return}
+  if(d.aprob){t.disabled=true;await autorizar(d.aprob);return}
+  if(d.rech){rechazarForm(d.rech);return}
+  if(d.pguardar){t.disabled=true;await guardarPrev(d.pguardar);return}
+  if(d.btab){S.bTab=d.btab;render();return}
+  if(d.bprep){await marcar(d.bprep,'preparando');return}
+  if(d.blista){await marcar(d.blista,'lista');return}
+  if(d.exportar!==undefined){await exportar(t);return}
+  if(d.reexp){reexportar(d.reexp);return}
+  if(d.noexp){const [sid,eid]=d.noexp.split(':');const s=S.sols.find(x=>x.id===sid);const en=s?.entregas.find(e=>e.id===eid);if(!en)return;
+    openModal(`<div class="ov" data-close><form class="sheet" id="fnoexp" data-k="${esc(d.noexp)}"><h3>Guía ${esc(en.folio)} no entró en Softland</h3><p class="sub">${esc(s.num)} · ${esc(s.areaNom)}. La entrega vuelve a "Exportar a Softland" para subirla de nuevo con otro folio cuando esté corregido (por ejemplo, después de que entre el stock).</p>
+    <label for="nmot">Motivo que dio Softland</label><input id="nmot" required maxlength="200" placeholder="Ej.: sin stock de PALARA4489 a la fecha"><div class="acts"><button type="button" class="btn" data-x>Volver</button><button class="btn pri">Devolver a pendientes</button></div></form></div>`);return}
+  if(d.xls!==undefined){xlsConsumo();return}
+  if(d.atab){S.aTab=d.atab;render();return}
+  if(d.addarea!==undefined){await guardarCfg(c=>c.areas.push({id:'area'+Date.now().toString(36),nombre:'Nueva área',cc:'',jefatura:'',jefNombre:'',respaldos:[],usuario:''}),'Área agregada. Completa sus datos y guarda.');return}
+  if(d.saveareas!==undefined){const ar=structuredClone(S.cfg.areas);document.querySelectorAll('[data-ar]').forEach(el=>{const [i,k]=el.dataset.ar.split(':');ar[+i][k]=k==='respaldos'?el.value.split(',').map(low).filter(Boolean):['jefatura','usuario'].includes(k)?low(el.value):el.value.trim()});
+    const us=ar.map(a=>a.usuario).filter(Boolean);if(new Set(us).size!==us.length){toast('Hay dos áreas con el mismo usuario');return}
+    await guardarCfg(c=>{c.areas=ar},'Áreas guardadas');return}
+  if(d.savepers!==undefined){await guardarCfg(c=>{const ps=c.personas||={};
+      document.querySelectorAll('[data-pn]').forEach(el=>{const em=el.dataset.pn;const roles=Object.keys(ROLN).filter(r=>document.querySelector(`[data-pr="${CSS.escape(em)}:${r}"]`)?.checked);const act=document.querySelector(`[data-pa="${CSS.escape(em)}"]`)?.checked!==false;
+        if(ps[em]||roles.length||!act||el.value.trim())ps[em]={nombre:el.value.trim(),roles,activo:act}});
+      const ne=low($('#npe').value);if(ne){ps[ne]={nombre:$('#npn').value.trim(),roles:[],activo:true}}},'Personas guardadas');return}
+  if(d.saveav!==undefined){await guardarCfg(c=>{c.avisos={canal:$('#avc').value.trim(),prevencion:$('#avp').value.trim(),ti:$('#avt').value.trim(),jefaturas:$('#avj').value.trim()}},'Avisos guardados');return}
+  if(d.testav!==undefined){const v={canal:$('#avc').value.trim(),prevencion:$('#avp').value.trim(),ti:$('#avt').value.trim(),jefaturas:$('#avj').value.trim()};let n=0;
+    for(const [k,u] of Object.entries(v)){if(!u)continue;n++;fetch(u,{method:'POST',mode:'no-cors',headers:{'Content-Type':'text/plain'},body:JSON.stringify(tarjeta('Prueba de la app de solicitudes','Si ves este mensaje, el aviso "'+k+'" funciona.',[]))}).catch(()=>{})}
+    toast(n?`Se mandaron ${n} aviso(s) de prueba. Revisa Teams en un minuto.`:'Primero pega al menos una URL');return}
+  if(d.demoreset!==undefined){store.resetDemo();return}
+});
+document.addEventListener('input',e=>{const t=e.target;
+  if(t.id==='q'||t.id==='q2'||t.id==='q3'){S[t.id]=t.value;clearTimeout(S.qT);S.qT=setTimeout(render,180);return}
+  if(t.dataset.cant){const l=S.carrito.find(x=>x.c===t.dataset.cant);if(l){l.cant=Math.max(0,parseFloat(t.value.replace(',','.'))||0);guardarCarrito();renderBar(yo())}return}
+  if(t.dataset.ccant){const l=S.carrito[+t.dataset.ccant];if(l){l.cant=Math.max(0,parseFloat(t.value.replace(',','.'))||0);guardarCarrito()}return}
+  if(t.dataset.cobs){const l=S.carrito[+t.dataset.cobs];if(l){l.obs=t.value;guardarCarrito()}return}
+  if(t.id==='folio'){const f=parseInt(t.value,10),n=pendientesExport().length;const r=$('#rangoF');if(r)r.textContent=f?`${f} a ${f+n-1}`:'desde el que escribas';return}
+});
+document.addEventListener('change',async e=>{const t=e.target;
+  if(t.id==='soloDisp'){S.soloDisp=t.checked;render();return}
+  if(t.id==='gsel'){S.fG=t.value;render();return}
+  if(t.id==='areaPed'){S.areaPed=t.value;render();return}
+  if(t.id==='rMes'){S.rMes=t.value;render();return}
+  if(t.dataset.cant){render();return}
+  if(t.dataset.csub){const k=t.dataset.csub,v=t.checked;await guardarCatcfg(c=>{if(v)c.sub[k]=1;else delete c.sub[k]});return}
+  if(t.dataset.cepp){const k=t.dataset.cepp,v=t.checked;await guardarCatcfg(c=>{if(v)c.epp[k]=1;else delete c.epp[k]});return}
+  if(t.dataset.cprod){const k=t.dataset.cprod,v=t.checked;await guardarCatcfg(c=>{const p=catalogo().find(x=>x.c===k);const base=!!(S.catcfg?.sub||{})[p.k];if(v===base)delete c.prod[k];else c.prod[k]=v?1:0});return}
+  if(t.dataset.cti){const k=t.dataset.cti,v=t.checked;await guardarCatcfg(c=>{if(v)c.ti[k]=1;else delete c.ti[k]});return}
+  if(t.dataset.ctip){const k=t.dataset.ctip,v=t.checked;await guardarCatcfg(c=>{const p=catalogo().find(x=>x.c===k);const base=!!(S.catcfg?.ti||{})[p.k];if(v===base)delete c.tiProd[k];else c.tiProd[k]=v?1:0});return}
+  if(t.dataset.ceppp){const k=t.dataset.ceppp,v=t.checked;await guardarCatcfg(c=>{const p=catalogo().find(x=>x.c===k);const base=!!(S.catcfg?.epp||{})[p.k];if(v===base)delete c.eppProd[k];else c.eppProd[k]=v?1:0});return}
+  if(t.id==='cfgFile'&&t.files[0]){try{const j=JSON.parse(await t.files[0].text());if(!Array.isArray(j.areas)||!j.areas.length||!j.areas[0].id)throw new Error('formato');
+    if(!confirm(`Se cargarán ${j.areas.length} áreas y ${Object.keys(j.personas||{}).length} personas. Reemplaza las áreas y personas actuales. ¿Seguir?`)){t.value='';return}
+    await guardarCfg(c=>{c.areas=j.areas;c.personas={...(c.personas||{}),...(j.personas||{})}},`Configuración cargada: ${j.areas.length} áreas`)}catch(er){toast(er.code?errTxt(er):'El archivo no tiene el formato de configuración')}t.value='';return}
+  if(t.id==='catFile'&&t.files[0]){try{const j=JSON.parse(await t.files[0].text());const items=(j.items||j).map(r=>Array.isArray(r)?{c:r[0],d:r[1],g:r[2],s:r[3],u:r[4],q:r[5],p:r[6]}:{...r,q:+r.q||0,p:+r.p||0});
+    if(!items.length||!items[0].c)throw new Error('formato');await store.setCfg('catalogo',{fecha:j.fecha||new Date().toISOString().slice(0,16),items});toast(`Catálogo cargado: ${items.length} productos`)}catch(er){toast(er.code?errTxt(er):'El archivo no tiene el formato del catálogo')}return}
+});
+document.addEventListener('submit',async e=>{e.preventDefault();const f=e.target,btn=f.querySelector('button:not([type=button])');
+  if(f.id==='flog'){const em=$('#le').value.trim(),pw=$('#lp').value;$('#lmsg').textContent='Entrando…';try{await store.login(em,pw);$('#lmsg').textContent=''}catch(er){$('#lmsg').textContent=['auth/invalid-credential','auth/wrong-password','auth/user-not-found','auth/invalid-email'].includes(er.code)?'Correo o clave incorrectos.':'No se pudo entrar. Revisa la señal.'}return}
+  if(f.id==='fcarro'){await enviarSolicitud(btn);return}
+  if(f.id==='fotro'){const c=Math.max(0,parseFloat($('#oc').value.replace(',','.'))||0);if(!c){toast('La cantidad debe ser mayor a 0');return}
+    S.carrito.push({c:'OTRO-'+Date.now().toString(36),d:$('#od').value.trim(),g:'',s:'',u:$('#ou').value,cant:c,obs:$('#oo').value.trim(),epp:false,otro:true});guardarCarrito();closeModal();render();toast('Agregado a la solicitud');return}
+  if(f.id==='frech'){const mot=$('#rmot').value.trim();btn.disabled=true;try{const s=await store.mut(f.dataset.id,s=>{if(s.estado!=='por_autorizar')throw new Error('Esta solicitud ya fue revisada.');return {estado:'rechazada',rech:{por:S.email,ts:Date.now(),motivo:mot},hist:hist(s,'Rechazada: '+mot)}});closeModal();toast(`${s.num} rechazada. El área lo ve en la app.`)}catch(er){btn.disabled=false;toast(errTxt(er))}return}
+  if(f.id==='fent'){await confirmarEntrega(f,btn);return}
+  if(f.id==='fnoexp'){const [sid,eid]=f.dataset.k.split(':');const mot=$('#nmot').value.trim();btn.disabled=true;
+    try{await store.mut(sid,s=>{const en=s.entregas.find(e=>e.id===eid);if(!en||!en.folio)throw new Error('Esa guía ya no está marcada como exportada.');
+      return {entregas:s.entregas.map(e=>e.id===eid?{...e,folio:null,expTs:null,rechSoft:[...(e.rechSoft||[]),{folio:e.folio,motivo:mot,ts:Date.now(),por:S.email}]}:e),hist:hist(s,`Guía ${en.folio} no entró en Softland: ${mot}`)}});
+      closeModal();toast('Devuelta a pendientes de exportar')}catch(er){btn.disabled=false;toast(errTxt(er))}return}
+});
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&$('#modal').innerHTML)closeModal()});
+
+/* ============================ arranque ============================ */
+function conectar(){S.loaded={cfg:false,cat:false,catcfg:false,sols:false};
+  store.listen({
+    cfg:(d,m)=>{S.cfg=d||structuredClone(S.demo?DEMO_CFG:CFG0);S.loaded.cfg=true;if(S.demo)llenarDemo();render()},
+    cat:d=>{S.cat=d||{fecha:'',items:[]};S.loaded.cat=true;render()},
+    catcfg:d=>{S.catcfg=d||structuredClone(CATCFG0);S.loaded.catcfg=true;render()},
+    sols:(l,m)=>{S.sols=l;S.loaded.sols=true;sync(m?.fromCache?'':'on',S.demo?'Datos de prueba en este navegador':m?.hasPendingWrites?'Guardando…':'Conectado');render()},
+    error:(k,er)=>{sync('off',er?.code==='permission-denied'?'Sin permiso':'Sin conexión');if(er?.code==='permission-denied'){S.loaded[k]=true;if(k==='cfg')S.cfg=structuredClone(CFG0);if(k==='sols')S.sols=[];render()}}
+  })}
+function llenarDemo(){const sel=$('#demoUser');if(!sel)return;const cfg=S.cfg||DEMO_CFG;const op=[];
+  for(const a of cfg.areas||[]){if(a.usuario)op.push(['Usuarios de área',low(a.usuario),'Usuario área '+a.nombre]);if(a.jefatura)op.push(['Jefaturas',low(a.jefatura),(a.jefNombre||a.jefatura).split(' ')[0]+' (jefatura '+a.nombre+')'])}
+  for(const [e,p] of Object.entries(cfg.personas||{}))if(!op.some(o=>o[1]===e))op.push(['Otros roles',e,(p.nombre||e)+(p.roles?.length?' ('+p.roles.map(r=>ROLN[r]).join(', ')+')':'')]);
+  const grupos=[...new Set(op.map(o=>o[0]))];const val=S.email||sel.value;
+  sel.innerHTML=grupos.map(g=>`<optgroup label="${g}">`+op.filter(o=>o[0]===g).map(([,e,n])=>`<option value="${esc(e)}">${esc(n)}</option>`).join('')+'</optgroup>').join('')+'<option value="__reset">↺ Borrar datos de prueba</option>';
+  if(val)sel.value=val}
+function iniciarDemo(){store=demoStore();S.demo=true;$('#demoTag').hidden=false;$('#login').hidden=true;
+  const sel=$('#demoUser');sel.hidden=false;
+  llenarDemo();
+  sel.onchange=()=>{if(sel.value==='__reset'){if(confirm('¿Borrar todas las solicitudes de prueba?'))store.resetDemo();else sel.value=S.email;return}S.carrito=[];guardarCarrito();S.tab=null;store.switchUser(sel.value)};
+  store.onAuth(e=>{S.email=e;sel.value=e;if(!S.loaded.cfg)conectar();render()})}
+async function iniciar(){
+  if(new URLSearchParams(location.search).has('demo')){await cargarDemo();iniciarDemo();return}
+  $('#ldemo').onclick=async()=>{await cargarDemo();history.replaceState(null,'','?demo');iniciarDemo()};
+  try{store=await firebaseStore()}catch(er){sync('off','Sin conexión');$('#login').hidden=false;$('#lmsg').textContent='No se pudo cargar Firebase. Revisa la conexión o prueba el modo demo.';return}
+  store.onAuth(e=>{S.email=e;if(!e){$('#login').hidden=false;$('#salir').hidden=true;$('#quien').textContent='';sync('','Sin sesión');render();return}
+    $('#login').hidden=true;$('#salir').hidden=false;sync('','Conectando…');conectar();render()});
+  $('#salir').onclick=async()=>{await store.logout();S.sols=[];S.cfg=null;location.reload()};
+}
+function cargarDemo(){return new Promise((ok,ko)=>{if(window.DEMO_CAT)return ok();const s=document.createElement('script');s.src='demo-catalogo.js';s.onload=ok;s.onerror=()=>{window.DEMO_CAT={fecha:'',items:[]};ok()};document.head.appendChild(s)})}
+iniciar();
+</script>
+</body>
+</html>
