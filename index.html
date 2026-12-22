@@ -99,6 +99,9 @@ td.n,th.n{text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}
 @media(min-width:760px){.ov{align-items:center}.sheet{border-radius:18px}}
 .acts{display:flex;flex-wrap:wrap;justify-content:flex-end;gap:8px;margin-top:16px}
 .toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);width:max-content;max-width:calc(100% - 24px);background:var(--ink);color:var(--bg);padding:10px 16px;border-radius:10px;z-index:20;font-size:14px;font-weight:600}
+.dash{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:14px}.dbox{border:1px solid var(--line);border-radius:14px;padding:12px 14px}.dbox h3{margin:0 0 10px}
+.bars{display:grid;gap:8px}.bar-row{display:grid;grid-template-columns:minmax(110px,40%) 1fr auto;gap:8px;align-items:center;font-size:14px}.bar-lab{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.bar-track{background:var(--line);border-radius:6px;height:14px;overflow:hidden}.bar-fill{display:block;height:100%;border-radius:6px}.bar-val{font-variant-numeric:tabular-nums;white-space:nowrap}.bar-val small{opacity:.65}
+.cols{display:flex;align-items:flex-end;gap:6px;height:190px;padding-top:6px}.col{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;height:100%;min-width:0}.col-bar{width:70%;background:var(--azul);border-radius:5px 5px 0 0}.col-val{font-size:11px;white-space:nowrap;margin-bottom:3px}.col-lab{font-size:12px;margin-top:4px;white-space:nowrap}.lnk{background:none;border:0;padding:0;color:var(--azul);font-weight:700;cursor:pointer;text-decoration:underline}
 .kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px;margin:10px 0 16px}.kpi{border-radius:14px;padding:14px 16px;color:#fff}.kpi b{display:block;font:700 36px/1 'Barlow Condensed',sans-serif}.kpi span{font-size:14px;opacity:.9}
 .tl{list-style:none;padding:0;margin:8px 0 0;font-size:13px;color:var(--mute)}.tl li{padding:3px 0 3px 14px;position:relative}.tl li::before{content:"";position:absolute;left:0;top:10px;width:6px;height:6px;border-radius:50%;background:var(--line)}
 .box{margin-top:10px;padding:10px 14px;border-radius:12px;background:var(--soft);font-size:14px}
@@ -174,7 +177,7 @@ const errTxt=er=>er?.code==='permission-denied'?'Tu usuario no tiene permiso par
 
 /* ============================ estado ============================ */
 const S={tab:null,demo:false,email:null,cfg:null,cat:null,catcfg:null,sols:[],loaded:{cfg:false,cat:false,catcfg:false,sols:false},
- carrito:[],solicitante:'',areaPed:'',fG:'',q:'',soloDisp:false,fEst:'abiertas',fArea:'',rMes:hoyISO().slice(0,7),aTab:'catalogo',bTab:'pendientes',prevFocus:null};
+ carrito:[],solicitante:'',areaPed:'',fG:'',q:'',soloDisp:false,fEst:'abiertas',fArea:'',rMes:hoyISO().slice(0,7),rPer:'y:'+hoyISO().slice(0,4),rArea:'',rGrupo:'',aTab:'catalogo',bTab:'pendientes',prevFocus:null};
 try{S.carrito=JSON.parse(localStorage.getItem('insCarrito')||'[]')}catch(e){}
 const guardarCarrito=()=>{try{localStorage.setItem('insCarrito',JSON.stringify(S.carrito))}catch(e){}};
 
@@ -299,7 +302,7 @@ function tabsDe(Y){const t=[];
   if(Y.prev)t.push(['prev','Prevención',pendPrev]);
   if(Y.ti)t.push(['ti','TI',pendTI]);
   if(Y.bodega)t.push(['bodega','Bodega',pendBod]);
-  if(Y.bodega||Y.aprueba.length)t.push(['reportes','Consumo',0]);
+  if(verConsumoTotal(Y)||Y.aprueba.length)t.push(['reportes','Consumo',0]);
   if(Y.admin)t.push(['admin','Administración',0]);
   return t}
 function render(){
@@ -485,7 +488,7 @@ async function confirmarEntrega(form,btn){const id=form.dataset.id,rec=$('#brec'
   try{const s=await store.mut(id,s=>{const eid=Date.now().toString(36);const ls=s.lineas.map((l,i)=>{const v=vals[i];if(!v||!lineaEntregable(s,l))return l;
         const p=v.c?(S.cat.items.find(x=>x.c===v.c)):null;const est=v.q>=l.cant?'entregado':v.q>0?'parcial':'sin_stock';
         return {...l,...(p?{c:p.c,d:p.d+' ('+l.d+')',u:p.u,g:String(p.g).replace(/\s+/g,' ').trim(),s:p.s}:{}),ent:v.q,est,obsBod:v.o,done:true,eid}});
-      const lns=ls.map((l,i)=>l.eid===eid&&l.ent>0?{i,cant:l.ent}:null).filter(Boolean);
+      const cmap=Object.fromEntries((S.cat?.items||[]).map(p=>[p.c,+p.p||0]));const lns=ls.map((l,i)=>l.eid===eid&&l.ent>0?{i,cant:l.ent,cu:l.c?(cmap[l.c]||0):0}:null).filter(Boolean);
       const en={id:eid,fecha:fec,recibio:rec,por:S.email,ts:Date.now(),lineas:lns,folio:null};const ns={...s,lineas:ls};
       return {lineas:ls,entregas:[...(s.entregas||[]),en],estado:cerrarSiCorresponde(ns)==='cerrada'?'cerrada':'aprobada',hist:hist(s,`Entrega registrada: ${lns.length} producto(s), recibió ${rec}`)}});
     closeModal();toast(`${s.num}: entrega registrada`)}catch(er){btn.disabled=false;toast(errTxt(er))}}
@@ -522,20 +525,54 @@ function reexportar(k){const [sid,eid]=k.split(':');const s=S.sols.find(x=>x.id=
   const ls=en.lineas.map(x=>({...s.lineas[x.i],cant:x.cant})).filter(l=>l.c);descargar(`guia_salida_${en.folio}.txt`,lineasGuia(en.folio,s,en,ls).join('\r\n')+'\r\n')}
 
 /* ---------- Reportes de consumo ---------- */
-function consumo(Y,mes){const costo=Object.fromEntries((S.cat?.items||[]).map(p=>[p.c,+p.p||0]));const areasOk=Y.bodega?null:new Set(Y.aprueba.map(a=>a.id));const rows=[];
-  for(const s of S.sols){if(areasOk&&!areasOk.has(s.area))continue;for(const en of s.entregas||[]){if(mes&&!String(en.fecha).startsWith(mes))continue;
-    for(const x of en.lineas){const l=s.lineas[x.i];const cu=l.c?costo[l.c]||0:0;rows.push({fecha:en.fecha,num:s.num,area:s.areaNom,cc:s.cc,codigo:l.c||'',producto:l.d,grupo:l.g||'',subgrupo:l.s||'',cant:+x.cant,unidad:l.u,costo:cu,total:cu*x.cant,recibio:en.recibio,solicitante:s.solicitante,guia:en.folio||''})}}}
+/* ===== Consumo (dashboard): solo lo efectivamente entregado. Ven todo los correos de CONSUMO_TOTAL (o cfg.consumoTotal); cada jefatura ve solo sus áreas. ===== */
+const CONSUMO_TOTAL0=[...['adquisiciones','dsaavedra','mfadanelli','fillino'].map(u=>u+DOM),'cbarodri2811@gmail.com'];
+const listaConsumoTotal=()=>Array.isArray(S.cfg?.consumoTotal)?S.cfg.consumoTotal.map(low):CONSUMO_TOTAL0;
+const verConsumoTotal=Y=>S.demo?(Y.admin||Y.roles.has('subgerencia')):listaConsumoTotal().includes(Y.e);
+function enPeriodo(f,per){f=String(f||'');if(!per||per==='all')return true;const [k,v]=per.split(':');
+  if(k==='m')return f.startsWith(v);if(k==='y')return f.startsWith(v);if(k==='q'){const d=new Date();d.setDate(1);d.setMonth(d.getMonth()-2);return f.slice(0,7)>=d.toISOString().slice(0,7)}return true}
+function consumo(Y,per,fil={}){const costo=Object.fromEntries((S.cat?.items||[]).map(p=>[p.c,+p.p||0]));const areasOk=verConsumoTotal(Y)?null:new Set(Y.aprueba.map(a=>a.id));const rows=[];
+  for(const s of S.sols){if(areasOk&&!areasOk.has(s.area))continue;if(fil.area&&s.area!==fil.area)continue;
+    for(const en of s.entregas||[]){if(!enPeriodo(en.fecha,per))continue;
+      for(const x of en.lineas||[]){const l=s.lineas[x.i];if(!l)continue;const g=l.g||'Fuera de catálogo';if(fil.grupo&&g!==fil.grupo)continue;
+        const cu=x.cu!==undefined?+x.cu:(l.c?costo[l.c]||0:0);
+        rows.push({fecha:en.fecha,mes:String(en.fecha).slice(0,7),sol:s.id,num:s.num,areaId:s.area,area:s.areaNom,cc:s.cc,codigo:l.c||'',producto:l.d,grupo:g,subgrupo:l.s||'',cant:+x.cant,unidad:l.u,costo:cu,total:cu*x.cant,recibio:en.recibio,solicitante:s.solicitante,autorizo:s.aprob?.por?nomDe(s.aprob.por):'',guia:en.folio||''})}}}
   return rows}
-function vReportes(Y){const rows=consumo(Y,S.rMes);const porA={};for(const r of rows){(porA[r.area]??={t:0,n:0,g:{}});porA[r.area].t+=r.total;porA[r.area].n++;porA[r.area].g[r.grupo||'Fuera de catálogo']=(porA[r.area].g[r.grupo||'Fuera de catálogo']||0)+r.total}
-  const tot=rows.reduce((a,r)=>a+r.total,0);const meses=[...new Set(S.sols.flatMap(s=>(s.entregas||[]).map(e=>String(e.fecha).slice(0,7))))].sort().reverse();if(!meses.includes(S.rMes))meses.unshift(S.rMes);
-  return `<section class="card"><div class="head"><h2>Consumo por área</h2><div class="chips"><select id="rMes" aria-label="Mes" style="width:auto">${meses.map(m=>`<option value="${m}" ${m===S.rMes?'selected':''}>${m.split('-').reverse().join('-')}</option>`).join('')}<option value="" ${!S.rMes?'selected':''}>Todo</option></select><button class="btn sm" data-xls>Descargar Excel</button></div></div>
-   <p class="sub">Valorizado al costo neto (costo promedio de Softland, sin IVA) de la última carga de stock. ${Y.bodega?'Bodega ve todas las áreas.':'Ves solo las áreas que autorizas.'}</p>
-   <div class="kpis"><div class="kpi" style="background:var(--azul)"><b>${clp(tot)}</b><span>Consumo del período</span></div><div class="kpi" style="background:var(--info)"><b>${new Set(rows.map(r=>r.num)).size}</b><span>Solicitudes entregadas</span></div><div class="kpi" style="background:var(--ok)"><b>${rows.length}</b><span>Líneas entregadas</span></div></div>
-   <div class="scroll"><table><thead><tr><th>Área</th><th>Principales grupos</th><th class="n">Líneas</th><th class="n">Total neto</th></tr></thead><tbody>
-   ${Object.entries(porA).sort((a,b)=>b[1].t-a[1].t).map(([a,v])=>`<tr><td><b>${esc(a)}</b></td><td class="sub">${Object.entries(v.g).sort((x,y)=>y[1]-x[1]).slice(0,3).map(([g,t])=>`${esc(g)} ${clp(t)}`).join(' · ')}</td><td class="n">${v.n}</td><td class="n"><b>${clp(v.t)}</b></td></tr>`).join('')||'<tr><td colspan="4" class="empty">Sin entregas en el período.</td></tr>'}</tbody></table></div></section>`}
-function xlsConsumo(){if(!window.XLSX){toast('Cargando el generador de Excel, intenta en unos segundos');return}const rows=consumo(yo(),S.rMes);
-  const ws=XLSX.utils.json_to_sheet(rows.map(r=>({Fecha:fmtF(r.fecha),Solicitud:r.num,Área:r.area,CC:r.cc,Código:r.codigo,Producto:r.producto,Grupo:r.grupo,Subgrupo:r.subgrupo,Cantidad:r.cant,Unidad:r.unidad,'Costo unit. neto':r.costo,'Total neto':Math.round(r.total),Recibió:r.recibio,Solicitante:r.solicitante,'Guía Softland':r.guia})));
-  const wb=XLSX.utils.book_new();XLSX.utils.book_append_sheet(wb,ws,'Consumo');XLSX.writeFile(wb,`consumo_bodega_${S.rMes||'todo'}.xlsx`)}
+const sumaPor=(rows,k)=>{const m={};for(const r of rows){m[r[k]]=(m[r[k]]||0)+r.total}return Object.entries(m).sort((a,b)=>b[1]-a[1])};
+function barrasH(items,color){const max=Math.max(1,...items.map(x=>x[1]));const tot=items.reduce((a,x)=>a+x[1],0)||1;
+  return items.length?`<div class="bars">${items.map(([n,v])=>`<div class="bar-row"><span class="bar-lab" title="${esc(n)}">${esc(n)}</span><span class="bar-track"><span class="bar-fill" style="width:${(v/max*100).toFixed(1)}%;background:${color}"></span></span><span class="bar-val">${clp(v)} <small>${Math.round(v/tot*100)}%</small></span></div>`).join('')}</div>`:'<p class="empty">Sin entregas en el período.</p>'}
+function barrasMes(rows){const m=sumaPor(rows,'mes').sort((a,b)=>a[0]<b[0]?-1:1).slice(-12);if(!m.length)return '<p class="empty">Sin entregas en el período.</p>';const max=Math.max(1,...m.map(x=>x[1]));
+  const MES=['ene','feb','mar','abr','may','jun','jul','ago','sep','oct','nov','dic'];
+  return `<div class="cols">${m.map(([k,v])=>`<div class="col" title="${esc(k)}: ${clp(v)}"><span class="col-val">${clp(v)}</span><span class="col-bar" style="height:${Math.max(2,v/max*100).toFixed(1)}%"></span><span class="col-lab">${MES[+k.slice(5,7)-1]} ${k.slice(2,4)}</span></div>`).join('')}</div>`}
+function vReportes(Y){const total=verConsumoTotal(Y);const fil={area:S.rArea,grupo:S.rGrupo};const rows=consumo(Y,S.rPer,fil);const base=consumo(Y,'all');
+  const tot=rows.reduce((a,r)=>a+r.total,0),nsol=new Set(rows.map(r=>r.sol)).size,unid=rows.reduce((a,r)=>a+r.cant,0);
+  const meses=[...new Set(base.map(r=>r.mes))].sort().reverse(),anios=[...new Set([hoyISO().slice(0,4),...base.map(r=>r.mes.slice(0,4))])].sort().reverse();
+  const optsP=[['q:3','Últimos 3 meses'],...anios.map(a=>['y:'+a,'Año '+a]),...meses.map(m=>['m:'+m,m.split('-').reverse().join('-')]),['all','Todo']];
+  const areasV=total?(S.cfg?.areas||[]):Y.aprueba;const grupos=[...new Set(base.map(r=>r.grupo))].sort();
+  const porSol={};for(const r of rows){const o=porSol[r.sol]??={num:r.num,fecha:r.fecha,area:r.area,sol:r.solicitante,aut:r.autorizo,n:0,t:0};o.n++;o.t+=r.total;if(r.fecha>o.fecha)o.fecha=r.fecha}
+  const prod={};for(const r of rows){const k=r.codigo||r.producto;const o=prod[k]??={c:r.codigo,d:r.producto,u:r.unidad,q:0,t:0};o.q+=r.cant;o.t+=r.total}
+  const top=Object.values(prod).sort((a,b)=>b.t-a.t).slice(0,10);
+  return `<section class="card"><div class="head"><h2>Consumo ${total?'por área':'de tu área'}</h2><div class="chips">
+     <select id="rPer" aria-label="Período" style="width:auto">${optsP.map(([v,n])=>`<option value="${v}" ${v===S.rPer?'selected':''}>${esc(n)}</option>`).join('')}</select>
+     ${areasV.length>1?`<select id="rArea" aria-label="Área" style="width:auto"><option value="">Todas las áreas</option>${areasV.map(a=>`<option value="${esc(a.id)}" ${a.id===S.rArea?'selected':''}>${esc(a.nombre)}</option>`).join('')}</select>`:''}
+     <select id="rGrupo" aria-label="Grupo" style="width:auto"><option value="">Todos los grupos</option>${grupos.map(g=>`<option ${g===S.rGrupo?'selected':''}>${esc(g)}</option>`).join('')}</select>
+     <button class="btn sm" data-xls>Descargar Excel</button></div></div>
+   <p class="sub">Solo lo efectivamente entregado por bodega, valorizado al costo neto de Softland (sin IVA) del día de la entrega. ${total?'Ves todas las áreas.':'Ves solo las áreas que autorizas.'}</p>
+   <div class="kpis"><div class="kpi" style="background:var(--azul)"><b>${clp(tot)}</b><span>Consumo del período</span></div><div class="kpi" style="background:var(--info)"><b>${nsol}</b><span>Solicitudes entregadas</span></div><div class="kpi" style="background:var(--ok)"><b>${num(unid)}</b><span>Unidades entregadas</span></div><div class="kpi" style="background:#5B4BA8"><b>${clp(nsol?tot/nsol:0)}</b><span>Promedio por solicitud</span></div></div>
+   <div class="dash">
+     ${total&&!S.rArea?`<div class="dbox"><h3>Consumo por área</h3>${barrasH(sumaPor(rows,'area'),'var(--azul)')}</div>`:''}
+     <div class="dbox"><h3>Consumo por mes</h3>${barrasMes(rows)}</div>
+     <div class="dbox"><h3>Consumo por grupo</h3>${barrasH(sumaPor(rows,'grupo'),'var(--info)')}</div>
+   </div>
+   <h3 style="margin-top:18px">Productos con mayor consumo</h3>
+   <div class="scroll"><table><thead><tr><th>Producto</th><th class="n">Cantidad</th><th class="n">Total neto</th></tr></thead><tbody>
+   ${top.map(p=>`<tr><td><b>${esc(p.d)}</b><div class="sub">${esc(p.c||'Fuera de catálogo')}</div></td><td class="n">${num(p.q)} ${esc(p.u||'')}</td><td class="n">${clp(p.t)}</td></tr>`).join('')||'<tr><td colspan="3" class="empty">Sin entregas en el período.</td></tr>'}</tbody></table></div>
+   <h3 style="margin-top:18px">Detalle por solicitud</h3>
+   <div class="scroll"><table><thead><tr><th>Solicitud</th><th>Área</th><th>Pidió</th><th>Autorizó</th><th class="n">Líneas</th><th class="n">Total neto</th></tr></thead><tbody>
+   ${Object.entries(porSol).sort((a,b)=>a[1].fecha<b[1].fecha?1:-1).map(([id,o])=>`<tr><td><button class="lnk" data-ver="${id}">${esc(o.num)}</button><div class="sub">${esc(fmtF(o.fecha))}</div></td><td>${esc(o.area)}</td><td>${esc(o.sol)}</td><td>${esc(o.aut||'—')}</td><td class="n">${o.n}</td><td class="n"><b>${clp(o.t)}</b></td></tr>`).join('')||'<tr><td colspan="6" class="empty">Sin entregas en el período.</td></tr>'}</tbody></table></div></section>`}
+function xlsConsumo(){if(!window.XLSX){toast('Cargando el generador de Excel, intenta en unos segundos');return}const rows=consumo(yo(),S.rPer,{area:S.rArea,grupo:S.rGrupo});
+  const ws=XLSX.utils.json_to_sheet(rows.map(r=>({Fecha:fmtF(r.fecha),Solicitud:r.num,Área:r.area,CC:r.cc,Código:r.codigo,Producto:r.producto,Grupo:r.grupo,Subgrupo:r.subgrupo,Cantidad:r.cant,Unidad:r.unidad,'Costo unit. neto':r.costo,'Total neto':Math.round(r.total),Solicitante:r.solicitante,Autorizó:r.autorizo,Recibió:r.recibio,'Guía Softland':r.guia})));
+  const wb=XLSX.utils.book_new();XLSX.utils.book_append_sheet(wb,ws,'Consumo');XLSX.writeFile(wb,`consumo_bodega_${(S.rPer||'todo').replace(':','_')}.xlsx`)}
 
 /* ---------- Administración ---------- */
 function vAdmin(Y){const t=[['catalogo','Catálogo'],['areas','Áreas y jefaturas'],['personas','Personas y roles'],['avisos','Avisos Teams']];
@@ -637,7 +674,9 @@ document.addEventListener('change',async e=>{const t=e.target;
   if(t.id==='soloDisp'){S.soloDisp=t.checked;render();return}
   if(t.id==='gsel'){S.fG=t.value;render();return}
   if(t.id==='areaPed'){S.areaPed=t.value;render();return}
-  if(t.id==='rMes'){S.rMes=t.value;render();return}
+  if(t.id==='rPer'){S.rPer=t.value;render();return}
+  if(t.id==='rArea'){S.rArea=t.value;render();return}
+  if(t.id==='rGrupo'){S.rGrupo=t.value;render();return}
   if(t.dataset.cant){render();return}
   if(t.dataset.csub){const k=t.dataset.csub,v=t.checked;await guardarCatcfg(c=>{if(v)c.sub[k]=1;else delete c.sub[k]});return}
   if(t.dataset.cepp){const k=t.dataset.cepp,v=t.checked;await guardarCatcfg(c=>{if(v)c.epp[k]=1;else delete c.epp[k]});return}
