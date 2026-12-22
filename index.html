@@ -276,11 +276,14 @@ function tarjeta(titulo,texto,para){
     actions:[{type:'Action.OpenUrl',title:'Abrir solicitudes',url:location.href.split('?')[0].split('#')[0]}]}}]};
 }
 function aviso(canal,titulo,texto,para){
-  const av=S.cfg?.avisos||{};let url=canal==='jefatura'?(para?.areaUrl||av.jefaturas):canal==='prevencion'?av.prevencion:canal==='ti'?av.ti:av.canal;const dest=para?.list||para||[];
+  const av=S.cfg?.avisos||{};let url=av.url||(canal==='jefatura'?(para?.areaUrl||av.jefaturas):canal==='prevencion'?av.prevencion:canal==='ti'?av.ti:av.canal);let dest=para?.list||para||[];
+  if(canal==='canal'&&!(Array.isArray(dest)&&dest.length))dest=correosBodega();
   if(S.demo){toast('Aviso a Teams ('+(canal==='canal'?'canal Solicitudes Bodega':canal==='prevencion'?'Prevención':canal==='ti'?'TI':'jefatura')+'): '+titulo,3500);return}
   if(!url)return;
   try{fetch(url,{method:'POST',mode:'no-cors',headers:{'Content-Type':'text/plain'},body:JSON.stringify(tarjeta(titulo,texto,Array.isArray(dest)?dest:[]))}).catch(()=>{})}catch(e){}
 }
+const listaCorreos=t=>String(t||'').split(/[\s,;]+/).map(x=>x.trim().toLowerCase()).filter(x=>x.includes('@'));
+const correosBodega=()=>{const av=S.cfg?.avisos||{};return av.bodegaPara!==undefined?listaCorreos(av.bodegaPara):['adquisiciones'+DOM]};
 const resumen=s=>(s.lineas||[]).slice(0,6).map(l=>`${num(l.cant)} ${l.u||''} ${l.d}`).join(' · ')+((s.lineas||[]).length>6?` y ${(s.lineas.length-6)} más`:'');
 
 /* ============================ render principal ============================ */
@@ -551,13 +554,12 @@ function aPersonas(){const ps=S.cfg?.personas||{};const ar=S.cfg?.areas||[];cons
    ${[...filas.entries()].sort().map(([e,f])=>`<tr><td>${esc(e)}</td><td><input data-pn="${esc(e)}" value="${esc(f.nombre)}" aria-label="Nombre"></td><td><div class="chips">${Object.entries(ROLN).map(([r,n])=>`<label class="chip" style="display:flex;gap:6px;align-items:center;margin:0"><input type="checkbox" data-pr="${esc(e)}:${r}" ${f.roles.includes(r)?'checked':''}> ${n}</label>`).join('')}</div></td><td class="sub">${esc(f.de)}</td><td><input type="checkbox" data-pa="${esc(e)}" ${f.activo?'checked':''} ${SUPER_ADMINS.includes(e)?'disabled':''} aria-label="Activo"></td></tr>`).join('')}</tbody></table></div>
    <div class="row2" style="max-width:640px"><div><label for="npe">Agregar persona (correo)</label><input id="npe" type="email" placeholder="nombre@estafetaexpress.cl"></div><div><label for="npn">Nombre</label><input id="npn"></div></div>
    <div class="acts"><button class="btn pri" data-savepers>Guardar personas</button></div>`}
-function aAvisos(){const av=S.cfg?.avisos||{};
-  return `<p class="sub">Pega aquí la dirección (URL) de cada flujo de Teams "Publicar en un canal cuando se recibe una solicitud de webhook". La app manda una tarjeta con el título, el detalle y los destinatarios.</p>
-   <label for="avc">Canal "Solicitudes Bodega" (Camila y Franklin)</label><input id="avc" value="${esc(av.canal||'')}" placeholder="https://…">
-   <label for="avp">Prevención</label><input id="avp" value="${esc(av.prevencion||'')}" placeholder="https://…">
-   <label for="avt">TI / Informática</label><input id="avt" value="${esc(av.ti||'')}" placeholder="https://…">
-   <label for="avj">Jefaturas (por defecto)</label><input id="avj" value="${esc(av.jefaturas||'')}" placeholder="https://…">
-   <p class="note">Si un área necesita su propio chat, se agrega un flujo por área más adelante. La jefatura de Mecánico (Gmail) recibe por correo desde el flujo.</p>
+function aAvisos(){const av=S.cfg?.avisos||{};const bp=av.bodegaPara!==undefined?av.bodegaPara:'adquisiciones'+DOM;
+  return `<p class="sub">Pega aquí la dirección (URL) del flujo de Teams que recibe los avisos. Un solo flujo sirve para todos: la app le manda en cada aviso los correos de los destinatarios y el flujo le escribe por privado a cada uno.</p>
+   <label for="avu">URL del flujo de avisos</label><input id="avu" value="${esc(av.url||'')}" placeholder="https://…">
+   <label for="avb">Avisos de bodega a (correos separados por coma)</label><input id="avb" value="${esc(bp)}" placeholder="nombre@estafetaexpress.cl">
+   <p class="note">Jefaturas, Prevención y TI se toman de Áreas y de Personas y roles. La jefatura de Mecánico (Gmail) recibe por correo desde el flujo.</p>
+   <label for="avx">Enviar prueba a (tu correo de Teams)</label><input id="avx" placeholder="nombre@estafetaexpress.cl">
    <div class="acts"><button class="btn" data-testav>Enviar aviso de prueba</button><button class="btn pri" data-saveav>Guardar</button></div>`}
 async function guardarCfg(mod,msg){const cfg=structuredClone(S.cfg||CFG0);mod(cfg);
   const miembros=new Set([...SUPER_ADMINS,...Object.keys(cfg.personas||{})]);for(const a of cfg.areas||[]){[a.jefatura,a.usuario,...(a.respaldos||[])].forEach(e=>e&&miembros.add(low(e)))}
@@ -603,10 +605,10 @@ document.addEventListener('click',async e=>{const t=e.target.closest('button,[da
       document.querySelectorAll('[data-pn]').forEach(el=>{const em=el.dataset.pn;const roles=Object.keys(ROLN).filter(r=>document.querySelector(`[data-pr="${CSS.escape(em)}:${r}"]`)?.checked);const act=document.querySelector(`[data-pa="${CSS.escape(em)}"]`)?.checked!==false;
         if(ps[em]||roles.length||!act||el.value.trim())ps[em]={nombre:el.value.trim(),roles,activo:act}});
       const ne=low($('#npe').value);if(ne){ps[ne]={nombre:$('#npn').value.trim(),roles:[],activo:true}}},'Personas guardadas');return}
-  if(d.saveav!==undefined){await guardarCfg(c=>{c.avisos={canal:$('#avc').value.trim(),prevencion:$('#avp').value.trim(),ti:$('#avt').value.trim(),jefaturas:$('#avj').value.trim()}},'Avisos guardados');return}
-  if(d.testav!==undefined){const v={canal:$('#avc').value.trim(),prevencion:$('#avp').value.trim(),ti:$('#avt').value.trim(),jefaturas:$('#avj').value.trim()};let n=0;
-    for(const [k,u] of Object.entries(v)){if(!u)continue;n++;fetch(u,{method:'POST',mode:'no-cors',headers:{'Content-Type':'text/plain'},body:JSON.stringify(tarjeta('Prueba de la app de solicitudes','Si ves este mensaje, el aviso "'+k+'" funciona.',[]))}).catch(()=>{})}
-    toast(n?`Se mandaron ${n} aviso(s) de prueba. Revisa Teams en un minuto.`:'Primero pega al menos una URL');return}
+  if(d.saveav!==undefined){await guardarCfg(c=>{c.avisos={...(c.avisos||{}),url:$('#avu').value.trim(),bodegaPara:listaCorreos($('#avb').value).join(', ')}},'Avisos guardados');return}
+  if(d.testav!==undefined){const u=$('#avu').value.trim(),to=listaCorreos($('#avx').value);if(!u){toast('Primero pega la URL del flujo');return}if(!to.length){toast('Escribe el correo al que mandar la prueba');return}
+    fetch(u,{method:'POST',mode:'no-cors',headers:{'Content-Type':'text/plain'},body:JSON.stringify(tarjeta('Prueba de la app de solicitudes','Si ves este mensaje, los avisos de Teams funcionan.',to))}).catch(()=>{});
+    toast('Aviso de prueba enviado a '+to.join(', ')+'. Revisa Teams en un minuto.');return}
   if(d.demoreset!==undefined){store.resetDemo();return}
 });
 document.addEventListener('input',e=>{const t=e.target;
