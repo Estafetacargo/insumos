@@ -31,5 +31,6 @@ match /ins_sol/{id} {
     && request.resource.data.n == resource.data.n
     && request.resource.data.creador == resource.data.creador
     && request.resource.data.hist.size() > resource.data.hist.size();
-  allow delete: if false;
+  // Borrar solicitudes: solo estas cuentas (corregir pruebas o errores).
+  allow delete: if request.auth != null && insEm() in ['cbarodri2811@gmail.com'];
 }

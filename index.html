@@ -132,6 +132,8 @@ td.n,th.n{text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}
 /* ============================ configuración base ============================ */
 const DOM='@estafetaexpress.cl';
 const SUPER_ADMINS=['cbarodri2811@gmail.com','adquisiciones'+DOM];
+const BORRADORES=['cbarodri2811@gmail.com']; // pueden borrar solicitudes (igual que en las reglas de Firestore)
+const puedeBorrar=()=>S.demo?yo().admin:BORRADORES.includes(S.email);
 const AREAS0=[],PERSONAS0={};
 /* Datos ficticios para el modo demo (la configuración real se carga desde Administración, no va en el código) */
 const DD='@demo.cl',DEMO_AREAS=['Operaciones','Bodega','Finanzas','Flota','RRHH','Comercial','BI','Mecánico','Patio','TI'];
@@ -203,7 +205,8 @@ async function firebaseStore(){
     async mut(id,fn){
       return F.runTransaction(db,async tx=>{const ref=F.doc(db,'ins_sol',id);const d=await tx.get(ref);if(!d.exists())throw new Error('La solicitud ya no existe.');
         const cur={id,...d.data()};const patch=fn(structuredClone(cur));if(!patch)return cur;tx.update(ref,patch);return {...cur,...patch}})},
-    async mutMany(ids,fn){for(const id of ids)await this.mut(id,fn)}
+    async mutMany(ids,fn){for(const id of ids)await this.mut(id,fn)},
+    borrar:id=>F.deleteDoc(F.doc(db,'ins_sol',id))
   };
 }
 function demoStore(){
@@ -224,7 +227,8 @@ function demoStore(){
     async setCfg(k,data){D[k==='general'?'cfg':k]=structuredClone(data);save();emit()},
     async crear(sol){D.n++;const s={...structuredClone(sol),id:'d'+D.n+'_'+Date.now().toString(36),n:D.n,num:'SOL-'+String(D.n).padStart(4,'0')};D.sols.push(s);save();emit();return s},
     async mut(id,fn){const i=D.sols.findIndex(s=>s.id===id);if(i<0)throw new Error('La solicitud ya no existe.');const p=fn(structuredClone(D.sols[i]));if(p){Object.assign(D.sols[i],structuredClone(p));save();emit()}return D.sols[i]},
-    async mutMany(ids,fn){for(const id of ids)await this.mut(id,fn)}
+    async mutMany(ids,fn){for(const id of ids)await this.mut(id,fn)},
+    async borrar(id){D.sols=D.sols.filter(s=>s.id!==id);save();emit()}
   };
 }
 
@@ -391,7 +395,7 @@ function verSol(id){const s=S.sols.find(x=>x.id===id);if(!s)return;const Y=yo(),
      <td class="n">${num(l.cant)} ${esc(l.u)}</td><td class="n">${l.done||l.ent?num(l.ent||0):'—'}</td><td>${esc(estLinea(s,l))}</td></tr>`).join('')}</tbody></table></div>
    ${(s.entregas||[]).map(en=>`<div class="box"><b>Entrega ${esc(fmtF(en.fecha))}</b> · recibió ${esc(en.recibio)} · bodega ${esc(nomDe(en.por))}${en.folio?` · guía Softland ${esc(en.folio)}`:''}</div>`).join('')}
    <ul class="tl">${(s.hist||[]).map(h=>`<li>${esc(fmtTs(h.ts))} · ${esc(h.txt)} · ${esc(nomDe(h.por))}</li>`).join('')}</ul>
-   <div class="acts">${puedeCancelar?`<button class="btn danger" data-cancel="${s.id}">Cancelar solicitud</button>`:''}${aprobar?`<button class="btn danger" data-rech="${s.id}">Rechazar</button><button class="btn ok" data-aprob="${s.id}">Autorizar</button>`:''}<button class="btn" data-x>Cerrar</button></div></div></div>`)}
+   <div class="acts">${puedeBorrar()?`<button class="btn danger" data-borrar="${s.id}" style="margin-right:auto">Borrar solicitud</button>`:''}${puedeCancelar?`<button class="btn danger" data-cancel="${s.id}">Cancelar solicitud</button>`:''}${aprobar?`<button class="btn danger" data-rech="${s.id}">Rechazar</button><button class="btn ok" data-aprob="${s.id}">Autorizar</button>`:''}<button class="btn" data-x>Cerrar</button></div></div></div>`)}
 function estLinea(s,l){if(l.prev==='rech')return 'Rechazado por '+(REV[revDe(l)]?.n||'revisión');if(l.done)return LEST[l.est]||'Cerrado';
   if(s.estado==='por_autorizar')return 'Por autorizar';if(['rechazada','cancelada'].includes(s.estado))return EST[s.estado].n;
   if(l.epp&&l.prev==='pend')return 'Esperando a '+REV[revDe(l)].n;if(s.estado==='lista')return 'Lista para retiro';if(s.estado==='preparando')return 'En preparación';return 'Por preparar'}
@@ -452,7 +456,7 @@ function verBodega(id){const s=S.sols.find(x=>x.id===id);if(!s)return;const cat=
    ${s.lineas.some(l=>lineaEnPrev(s,l))?'<div class="box amar">Hay productos de esta solicitud esperando a Prevención o TI. Si entregas ahora, esos se entregan después en una segunda entrega.</div>':''}
    <div class="box">Si entregas menos de lo pedido, lo que falta se cierra (Parcial o Pendiente por stock) y el área vuelve a pedirlo. Con 0 se cierra la línea sin entregar.</div>
    <div class="row2"><div><label for="brec">Recibió o retiró</label><input id="brec" required maxlength="80" value="${esc(s.solicitante)}"></div><div><label for="bfec">Fecha de entrega</label><input id="bfec" type="date" required value="${hoyISO()}" max="${hoyISO()}"></div></div>
-   <div class="acts"><button type="button" class="btn" data-x>Cerrar</button><button class="btn ok">Confirmar entrega</button></div></form></div>`)}
+   <div class="acts">${puedeBorrar()?`<button type="button" class="btn danger" data-borrar="${s.id}" style="margin-right:auto">Borrar solicitud</button>`:''}<button type="button" class="btn" data-x>Cerrar</button><button class="btn ok">Confirmar entrega</button></div></form></div>`)}
 async function confirmarEntrega(form,btn){const id=form.dataset.id,rec=$('#brec').value.trim(),fec=$('#bfec').value;if(!rec||!fec){toast('Falta quién recibió y la fecha');return}
   const vals={};form.querySelectorAll('[data-bent]').forEach(el=>{const i=+el.dataset.bent;vals[i]={q:Math.max(0,parseFloat(String(el.value).replace(',','.'))||0),o:form.querySelector(`[data-bobs="${i}"]`)?.value.trim()||'',c:form.querySelector(`[data-bcod="${i}"]`)?.value.trim().toUpperCase()||''}});
   const codes=new Set((S.cat?.items||[]).map(p=>p.c));
@@ -574,6 +578,8 @@ document.addEventListener('click',async e=>{const t=e.target.closest('button,[da
   if(d.cdel){S.carrito.splice(+d.cdel,1);guardarCarrito();render();if(S.carrito.length)verCarro();else closeModal();return}
   if(d.fest){S.fEst=d.fest;render();return}
   if(d.ver){const Y=yo();const s=S.sols.find(x=>x.id===d.ver);if(S.tab==='bodega'&&s&&s.lineas.some(l=>lineaEntregable(s,l)))verBodega(d.ver);else verSol(d.ver);return}
+  if(d.borrar){const s=S.sols.find(x=>x.id===d.borrar);if(!s)return;if(!confirm(`¿Borrar ${s.num} de ${s.areaNom}? Se elimina por completo y no se puede recuperar.`))return;
+    try{await store.borrar(d.borrar);closeModal();toast(`${s.num} borrada`)}catch(er){toast(er.code==='permission-denied'?'Firestore no permite borrar: falta publicar la regla nueva.':errTxt(er))}return}
   if(d.cancel){try{await store.mut(d.cancel,s=>{if(s.estado!=='por_autorizar')throw new Error('Ya fue revisada, no se puede cancelar.');return {estado:'cancelada',hist:hist(s,'Cancelada por el área')}});closeModal();toast('Solicitud cancelada')}catch(er){toast(errTxt(er))}return}
   if(d.aprob){t.disabled=true;await autorizar(d.aprob);return}
   if(d.rech){rechazarForm(d.rech);return}
