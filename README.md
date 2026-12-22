@@ -1,4 +1,4 @@
-# Solicitudes a bodega
+# Solicitudes a Bodega
 
 App web de solicitudes de insumos y artículos a bodega. Reemplaza el formulario F-011.
 
