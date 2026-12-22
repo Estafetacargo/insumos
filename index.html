@@ -474,7 +474,8 @@ async function confirmarEntrega(form,btn){const id=form.dataset.id,rec=$('#brec'
       return {lineas:ls,entregas:[...(s.entregas||[]),en],estado:cerrarSiCorresponde(ns)==='cerrada'?'cerrada':'aprobada',hist:hist(s,`Entrega registrada: ${lns.length} producto(s), recibió ${rec}`)}});
     closeModal();toast(`${s.num}: entrega registrada`)}catch(er){btn.disabled=false;toast(errTxt(er))}}
 async function marcar(id,estado){try{const s=await store.mut(id,s=>({estado,[estado==='lista'?'lista':'prep']:{por:S.email,ts:Date.now()},hist:hist(s,estado==='lista'?'Lista para retiro':'En preparación')}));
-  toast(estado==='lista'?`${s.num}: el área ve que está lista para retiro`:`${s.num} en preparación`);closeModal();verBodega(id)}catch(er){toast(errTxt(er))}}
+  if(estado==='lista'){const a=areaDe(s.area);if(a)aviso('jefatura',`${s.num} · ${s.areaNom}: lista para retiro en bodega`,`Pidió ${s.solicitante}. Que alguien del equipo pase a retirar. ${resumen({lineas:(s.lineas||[]).filter(l=>lineaEntregable(s,l))})}`,{list:[a.jefatura,...(a.respaldos||[])],areaUrl:a.webhook})}
+  toast(estado==='lista'?`${s.num}: avisado a la jefatura que está lista para retiro`:`${s.num} en preparación`);closeModal();verBodega(id)}catch(er){toast(errTxt(er))}}
 
 /* ---------- Exportar a Softland ---------- */
 function pendientesExport(){const out=[];for(const s of S.sols)for(const en of s.entregas||[]){if(en.folio)continue;
