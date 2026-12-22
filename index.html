@@ -280,7 +280,7 @@ function aviso(canal,titulo,texto,para){
   if(canal==='canal'&&!(Array.isArray(dest)&&dest.length))dest=correosBodega();
   if(S.demo){toast('Aviso a Teams ('+(canal==='canal'?'canal Solicitudes Bodega':canal==='prevencion'?'Prevención':canal==='ti'?'TI':'jefatura')+'): '+titulo,3500);return}
   if(!url)return;
-  try{fetch(url,{method:'POST',mode:'no-cors',headers:{'Content-Type':'text/plain'},body:JSON.stringify(tarjeta(titulo,texto,Array.isArray(dest)?dest:[]))}).catch(()=>{})}catch(e){}
+  try{fetch(url,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(tarjeta(titulo,texto,Array.isArray(dest)?dest:[]))}).catch(()=>{})}catch(e){}
 }
 const listaCorreos=t=>String(t||'').split(/[\s,;]+/).map(x=>x.trim().toLowerCase()).filter(x=>x.includes('@'));
 const correosBodega=()=>{const av=S.cfg?.avisos||{};return av.bodegaPara!==undefined?listaCorreos(av.bodegaPara):['adquisiciones'+DOM]};
@@ -607,7 +607,7 @@ document.addEventListener('click',async e=>{const t=e.target.closest('button,[da
       const ne=low($('#npe').value);if(ne){ps[ne]={nombre:$('#npn').value.trim(),roles:[],activo:true}}},'Personas guardadas');return}
   if(d.saveav!==undefined){await guardarCfg(c=>{c.avisos={...(c.avisos||{}),url:$('#avu').value.trim(),bodegaPara:listaCorreos($('#avb').value).join(', ')}},'Avisos guardados');return}
   if(d.testav!==undefined){const u=$('#avu').value.trim(),to=listaCorreos($('#avx').value);if(!u){toast('Primero pega la URL del flujo');return}if(!to.length){toast('Escribe el correo al que mandar la prueba');return}
-    fetch(u,{method:'POST',mode:'no-cors',headers:{'Content-Type':'text/plain'},body:JSON.stringify(tarjeta('Prueba de la app de solicitudes','Si ves este mensaje, los avisos de Teams funcionan.',to))}).catch(()=>{});
+    fetch(u,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(tarjeta('Prueba de la app de solicitudes','Si ves este mensaje, los avisos de Teams funcionan.',to))}).catch(()=>{});
     toast('Aviso de prueba enviado a '+to.join(', ')+'. Revisa Teams en un minuto.');return}
   if(d.demoreset!==undefined){store.resetDemo();return}
 });
