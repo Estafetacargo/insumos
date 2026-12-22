@@ -280,7 +280,7 @@ function aviso(canal,titulo,texto,para){
   if(canal==='canal'&&!(Array.isArray(dest)&&dest.length))dest=correosBodega();
   if(S.demo){toast('Aviso a Teams ('+(canal==='canal'?'canal Solicitudes Bodega':canal==='prevencion'?'Prevención':canal==='ti'?'TI':'jefatura')+'): '+titulo,3500);return}
   if(!url)return;
-  const lista=[...new Set((Array.isArray(dest)?dest:[]).map(x=>String(x||'').trim().toLowerCase()).filter(x=>x.includes('@')))];
+  const lista=[...new Set((Array.isArray(dest)?dest:[]).map(x=>String(x||'').trim().toLowerCase()).filter(x=>x.endsWith(DOM)))]; // solo cuentas de la empresa (Teams); p. ej. la jefatura de Mecánico (Gmail) revisa la app directamente
   // El flujo de Teams escribe por privado a UN destinatario por envío: se manda un envío por persona.
   for(const e of lista){try{fetch(url,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(tarjeta(titulo,texto,[e]))}).catch(()=>{})}catch(er){}}
 }
