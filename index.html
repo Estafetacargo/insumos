@@ -276,7 +276,7 @@ function tarjeta(titulo,texto,para){
     actions:[{type:'Action.OpenUrl',title:'Abrir solicitudes',url:location.href.split('?')[0].split('#')[0]}]}}]};
 }
 function aviso(canal,titulo,texto,para){
-  const av=S.cfg?.avisos||{};let url=av.url||(canal==='jefatura'?(para?.areaUrl||av.jefaturas):canal==='prevencion'?av.prevencion:canal==='ti'?av.ti:av.canal);let dest=para?.list||para||[];
+  const av=S.cfg?.avisos||{};let url=av.url||av.canal||(canal==='jefatura'?(para?.areaUrl||av.jefaturas):canal==='prevencion'?av.prevencion:canal==='ti'?av.ti:av.canal);let dest=para?.list||para||[];
   if(canal==='canal'&&!(Array.isArray(dest)&&dest.length))dest=correosBodega();
   if(S.demo){toast('Aviso a Teams ('+(canal==='canal'?'canal Solicitudes Bodega':canal==='prevencion'?'Prevención':canal==='ti'?'TI':'jefatura')+'): '+titulo,3500);return}
   if(!url)return;
@@ -558,7 +558,7 @@ function aPersonas(){const ps=S.cfg?.personas||{};const ar=S.cfg?.areas||[];cons
    <div class="acts"><button class="btn pri" data-savepers>Guardar personas</button></div>`}
 function aAvisos(){const av=S.cfg?.avisos||{};const bp=av.bodegaPara!==undefined?av.bodegaPara:'adquisiciones'+DOM;
   return `<p class="sub">Pega aquí la dirección (URL) del flujo de Teams que recibe los avisos. Un solo flujo sirve para todos: la app le manda en cada aviso los correos de los destinatarios y el flujo le escribe por privado a cada uno.</p>
-   <label for="avu">URL del flujo de avisos</label><input id="avu" value="${esc(av.url||'')}" placeholder="https://…">
+   <label for="avu">URL del flujo de avisos</label><input id="avu" value="${esc(av.url||av.canal||'')}" placeholder="https://…">
    <label for="avb">Avisos de bodega a (correos separados por coma)</label><input id="avb" value="${esc(bp)}" placeholder="nombre@estafetaexpress.cl">
    <p class="note">Jefaturas, Prevención y TI se toman de Áreas y de Personas y roles. La jefatura de Mecánico (Gmail) recibe por correo desde el flujo.</p>
    <label for="avx">Enviar prueba a (tu correo de Teams)</label><input id="avx" placeholder="nombre@estafetaexpress.cl">
