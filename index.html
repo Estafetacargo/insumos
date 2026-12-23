@@ -288,7 +288,7 @@ function aviso(canal,titulo,texto,para){
   for(const e of lista){try{fetch(url,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(tarjeta(titulo,texto,[e]))}).catch(()=>{})}catch(er){}}
 }
 const listaCorreos=t=>String(t||'').split(/[\s,;]+/).map(x=>x.trim().toLowerCase()).filter(x=>x.includes('@'));
-const correosBodega=()=>{const av=S.cfg?.avisos||{};return av.bodegaPara!==undefined?listaCorreos(av.bodegaPara):['adquisiciones'+DOM]};
+const correosBodega=()=>{const av=S.cfg?.avisos||{};return av.bodegaPara!==undefined?listaCorreos(av.bodegaPara):['bodega'+DOM]};
 const resumen=s=>(s.lineas||[]).slice(0,6).map(l=>`${num(l.cant)} ${l.u||''} ${l.d}`).join(' · ')+((s.lineas||[]).length>6?` y ${(s.lineas.length-6)} más`:'');
 
 /* ============================ render principal ============================ */
@@ -526,7 +526,7 @@ function reexportar(k){const [sid,eid]=k.split(':');const s=S.sols.find(x=>x.id=
 
 /* ---------- Reportes de consumo ---------- */
 /* ===== Consumo (dashboard): solo lo efectivamente entregado. Ven todo los correos de CONSUMO_TOTAL (o cfg.consumoTotal); cada jefatura ve solo sus áreas. ===== */
-const CONSUMO_TOTAL0=[...['adquisiciones','dsaavedra','mfadanelli','fillino'].map(u=>u+DOM),'cbarodri2811@gmail.com'];
+const CONSUMO_TOTAL0=[...['bodega','adquisiciones','dsaavedra','mfadanelli','fillino'].map(u=>u+DOM),'cbarodri2811@gmail.com'];
 const listaConsumoTotal=()=>Array.isArray(S.cfg?.consumoTotal)?S.cfg.consumoTotal.map(low):CONSUMO_TOTAL0;
 const verConsumoTotal=Y=>S.demo?(Y.admin||Y.roles.has('subgerencia')):listaConsumoTotal().includes(Y.e);
 function enPeriodo(f,per){f=String(f||'');if(!per||per==='all')return true;const [k,v]=per.split(':');
@@ -604,7 +604,7 @@ function aPersonas(){const ps=S.cfg?.personas||{};const ar=S.cfg?.areas||[];cons
    ${[...filas.entries()].sort().map(([e,f])=>`<tr><td>${esc(e)}</td><td><input data-pn="${esc(e)}" value="${esc(f.nombre)}" aria-label="Nombre"></td><td><div class="chips">${Object.entries(ROLN).map(([r,n])=>`<label class="chip" style="display:flex;gap:6px;align-items:center;margin:0"><input type="checkbox" data-pr="${esc(e)}:${r}" ${f.roles.includes(r)?'checked':''}> ${n}</label>`).join('')}</div></td><td class="sub">${esc(f.de)}</td><td><input type="checkbox" data-pa="${esc(e)}" ${f.activo?'checked':''} ${SUPER_ADMINS.includes(e)?'disabled':''} aria-label="Activo"></td></tr>`).join('')}</tbody></table></div>
    <div class="row2" style="max-width:640px"><div><label for="npe">Agregar persona (correo)</label><input id="npe" type="email" placeholder="nombre@estafetaexpress.cl"></div><div><label for="npn">Nombre</label><input id="npn"></div></div>
    <div class="acts"><button class="btn pri" data-savepers>Guardar personas</button></div>`}
-function aAvisos(){const av=S.cfg?.avisos||{};const bp=av.bodegaPara!==undefined?av.bodegaPara:'adquisiciones'+DOM;
+function aAvisos(){const av=S.cfg?.avisos||{};const bp=av.bodegaPara!==undefined?av.bodegaPara:'bodega'+DOM;
   return `<p class="sub">Pega aquí la dirección (URL) del flujo de Teams que recibe los avisos. Un solo flujo sirve para todos: la app le manda en cada aviso los correos de los destinatarios y el flujo le escribe por privado a cada uno.</p>
    <label for="avu">URL del flujo de avisos</label><input id="avu" value="${esc(av.url||av.canal||'')}" placeholder="https://…">
    <label for="avb">Avisos de bodega a (correos separados por coma)</label><input id="avb" value="${esc(bp)}" placeholder="nombre@estafetaexpress.cl">
